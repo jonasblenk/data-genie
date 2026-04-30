@@ -1,0 +1,177 @@
+#!/bin/bash
+
+set -euo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+
+install_docker() {
+  apt-get update
+  apt-get install -y ca-certificates curl gnupg
+  install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+  chmod a+r /etc/apt/keyrings/docker.gpg
+  . /etc/os-release
+  echo \
+    "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian $${VERSION_CODENAME} stable" \
+    > /etc/apt/sources.list.d/docker.list
+  apt-get update
+  apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  systemctl enable docker
+  systemctl start docker
+}
+
+install_gcloud() {
+  apt-get update
+  apt-get install -y apt-transport-https ca-certificates curl gnupg
+  curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg
+  echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
+    > /etc/apt/sources.list.d/google-cloud-sdk.list
+  apt-get update
+  apt-get install -y google-cloud-cli
+}
+
+
+wait_for_postgres() {
+  for _ in $(seq 1 60); do
+    if docker compose -f compose.yaml -f compose.secrets.yaml exec -T postgres \
+      pg_isready -U postgres -d data_genie >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 2
+  done
+  echo "Postgres did not become ready in time" >&2
+  exit 1
+}
+
+if ! command -v docker >/dev/null 2>&1; then
+  install_docker
+fi
+
+if ! command -v gcloud >/dev/null 2>&1; then
+  install_gcloud
+fi
+
+
+# Mount persistent disk for Postgres
+POSTGRES_DEVICE="/dev/disk/by-id/google-postgres-data"
+POSTGRES_MOUNT_DIR="/mnt/data-genie/postgres"
+POSTGRES_DATA_DIR="/mnt/data-genie/postgres/data"
+POSTGRES_FSTAB_ENTRY="/dev/disk/by-id/google-postgres-data /mnt/data-genie/postgres ext4 defaults,nofail 0 2"
+
+if [ -b "$${POSTGRES_DEVICE}" ]; then
+  mkdir -p "$${POSTGRES_MOUNT_DIR}"
+  if ! blkid "$${POSTGRES_DEVICE}" >/dev/null 2>&1; then
+    mkfs.ext4 -F "$${POSTGRES_DEVICE}"
+  fi
+  if ! mountpoint -q "$${POSTGRES_MOUNT_DIR}"; then
+    mount "$${POSTGRES_DEVICE}" "$${POSTGRES_MOUNT_DIR}"
+  fi
+  if ! grep -qF "$${POSTGRES_FSTAB_ENTRY}" /etc/fstab; then
+    echo "$${POSTGRES_FSTAB_ENTRY}" >> /etc/fstab
+  fi
+  mkdir -p "$${POSTGRES_DATA_DIR}"
+  chown 999:999 "$${POSTGRES_DATA_DIR}"
+  chown 999:999 "$${POSTGRES_MOUNT_DIR}"
+  chmod 700 "$${POSTGRES_MOUNT_DIR}"
+  chmod 700 "$${POSTGRES_DATA_DIR}"
+else
+  echo "Postgres data disk not attached at $${POSTGRES_DEVICE}" >&2
+  exit 1
+fi
+
+mkdir -p "$${POSTGRES_DATA_DIR}"
+chown 999:999 "$${POSTGRES_MOUNT_DIR}" "$${POSTGRES_DATA_DIR}"
+chmod 700 "$${POSTGRES_MOUNT_DIR}" "$${POSTGRES_DATA_DIR}"
+
+mkdir -p /opt/data-genie
+
+cat > /opt/data-genie/compose.yaml <<'COMPOSE'
+${compose_content}
+COMPOSE
+
+cat > /opt/data-genie/Caddyfile <<'CADDY'
+${caddyfile_content}
+CADDY
+
+cat > /opt/data-genie/secret-env-vars.json <<'SECRETS'
+${secret_env_json}
+SECRETS
+
+cat > /opt/data-genie/plain-env-vars.json <<'PLAIN'
+${plain_env_json}
+PLAIN
+
+python3 <<'PY'
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+
+secrets_path = Path("/opt/data-genie/secret-env-vars.json")
+plain_env_path = Path("/opt/data-genie/plain-env-vars.json")
+compose_override_path = Path("/opt/data-genie/compose.secrets.yaml")
+mapping = json.loads(secrets_path.read_text() or "{}")
+plain_env = json.loads(plain_env_path.read_text() or "{}")
+
+services = ["api", "worker_http", "worker_loop", "web"]
+service_envs = {service_name: {} for service_name in services}
+
+def append_yaml_value(lines: list[str], indent: str, key: str, value: str) -> None:
+    if "\n" in value:
+        lines.append(f"{indent}{key}: |-")
+        for value_line in value.splitlines():
+            lines.append(f"{indent}  {value_line}")
+        if value.endswith("\n"):
+            lines.append(f"{indent}  ")
+        return
+    lines.append(f"{indent}{key}: {json.dumps(value)}")
+
+for env_var, secret_id in mapping.items():
+    env_name = str(env_var).strip()
+    secret_name = str(secret_id).strip()
+    if not env_name or not secret_name:
+        continue
+    value = subprocess.check_output(
+        [
+            "gcloud",
+            "secrets",
+            "versions",
+            "access",
+            "latest",
+            f"--secret={secret_name}",
+        ],
+        text=True,
+    ).rstrip("\n")
+    for service_name in services:
+        service_envs[service_name][env_name] = value
+
+for env_var, value in plain_env.items():
+    env_name = str(env_var).strip()
+    env_value = "" if value is None else str(value)
+    if not env_name:
+        continue
+    for service_name in services:
+        service_envs[service_name][env_name] = env_value
+
+lines = ["services:"]
+for service_name in services:
+    lines.append(f"  {service_name}:")
+    lines.append("    environment:")
+    for env_name, value in service_envs[service_name].items():
+        append_yaml_value(lines, "      ", env_name, value)
+
+compose_override_path.write_text("\n".join(lines) + "\n")
+compose_override_path.chmod(0o600)
+PY
+
+gcloud auth configure-docker ${artifact_registry_host} --quiet
+
+cd /opt/data-genie
+docker compose -f compose.yaml -f compose.secrets.yaml pull
+docker compose -f compose.yaml -f compose.secrets.yaml up -d postgres
+
+wait_for_postgres
+
+docker compose -f compose.yaml -f compose.secrets.yaml run --rm api alembic upgrade head
+docker compose -f compose.yaml -f compose.secrets.yaml up -d

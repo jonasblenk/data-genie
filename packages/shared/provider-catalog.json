@@ -1,0 +1,84 @@
+[
+  {
+    "id": "openai",
+    "label": "OpenAI",
+    "defaultBaseUrl": "https://api.openai.com/v1",
+    "runtimeSupported": true,
+    "embeddingsSupported": true,
+    "envApiKeyNames": ["DATA_GENIE_OPENAI_API_KEY"],
+    "embeddingEnvApiKeyNames": ["DATA_GENIE_EMBEDDING_API_KEY"],
+    "llmModelSuggestions": [
+      { "modelId": "gpt-5-mini", "label": "GPT-5 Mini" },
+      { "modelId": "gpt-5", "label": "GPT-5" },
+      { "modelId": "gpt-4.1-mini", "label": "GPT-4.1 Mini" }
+    ],
+    "embeddingModelSuggestions": [
+      { "modelId": "text-embedding-3-small", "label": "text-embedding-3-small" },
+      { "modelId": "text-embedding-3-large", "label": "text-embedding-3-large" }
+    ]
+  },
+  {
+    "id": "anthropic",
+    "label": "Anthropic",
+    "defaultBaseUrl": "https://api.anthropic.com/v1",
+    "runtimeSupported": true,
+    "embeddingsSupported": false,
+    "envApiKeyNames": ["DATA_GENIE_ANTHROPIC_API_KEY"],
+    "embeddingEnvApiKeyNames": [],
+    "llmModelSuggestions": [
+      { "modelId": "claude-3-7-sonnet-latest", "label": "Claude 3.7 Sonnet" },
+      { "modelId": "claude-3-5-haiku-latest", "label": "Claude 3.5 Haiku" }
+    ],
+    "embeddingModelSuggestions": []
+  },
+  {
+    "id": "openrouter",
+    "label": "OpenRouter",
+    "defaultBaseUrl": "https://openrouter.ai/api/v1",
+    "runtimeSupported": true,
+    "embeddingsSupported": true,
+    "envApiKeyNames": ["DATA_GENIE_OPENROUTER_API_KEY"],
+    "embeddingEnvApiKeyNames": ["DATA_GENIE_OPENROUTER_API_KEY"],
+    "llmModelSuggestions": [
+      { "modelId": "openai/gpt-5-mini", "label": "OpenAI GPT-5 Mini" },
+      { "modelId": "anthropic/claude-3.7-sonnet", "label": "Anthropic Claude 3.7 Sonnet" },
+      { "modelId": "google/gemini-2.5-flash", "label": "Google Gemini 2.5 Flash" }
+    ],
+    "embeddingModelSuggestions": [
+      { "modelId": "openai/text-embedding-3-small", "label": "openai/text-embedding-3-small" },
+      { "modelId": "openai/text-embedding-3-large", "label": "openai/text-embedding-3-large" }
+    ]
+  },
+  {
+    "id": "gemini",
+    "label": "Gemini",
+    "defaultBaseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "runtimeSupported": true,
+    "embeddingsSupported": true,
+    "envApiKeyNames": ["DATA_GENIE_GEMINI_API_KEY"],
+    "embeddingEnvApiKeyNames": ["DATA_GENIE_GEMINI_API_KEY"],
+    "llmModelSuggestions": [
+      { "modelId": "gemini-2.5-flash", "label": "Gemini 2.5 Flash" },
+      { "modelId": "gemini-2.5-flash-lite", "label": "Gemini 2.5 Flash Lite" }
+    ],
+    "embeddingModelSuggestions": [
+      { "modelId": "text-embedding-004", "label": "text-embedding-004" }
+    ]
+  },
+  {
+    "id": "mistral",
+    "label": "Mistral",
+    "defaultBaseUrl": "https://api.mistral.ai/v1",
+    "runtimeSupported": true,
+    "embeddingsSupported": false,
+    "envApiKeyNames": ["DATA_GENIE_MISTRAL_API_KEY"],
+    "embeddingEnvApiKeyNames": [],
+    "llmModelSuggestions": [
+      { "modelId": "mistral-large-latest", "label": "Mistral Large" },
+      { "modelId": "ministral-8b-latest", "label": "Ministral 8B" }
+    ],
+    "embeddingModelSuggestions": [
+      { "modelId": "mistral-embed", "label": "mistral-embed" }
+    ]
+  }
+]

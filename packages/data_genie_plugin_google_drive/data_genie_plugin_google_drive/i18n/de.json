@@ -1,0 +1,76 @@
+{
+  "plugin": {
+    "label": "Google Drive"
+  },
+  "config_fields": {
+    "drive_id": {
+      "label": "Shared-Drive-ID",
+      "placeholder": "1AbCdEfGhIjKlMnOpQrStUvWxYz"
+    },
+    "delegated_user_email": {
+      "label": "E-Mail des delegierten Nutzers",
+      "placeholder": "workspace-service-user@example.com",
+      "help_text": "Google-Workspace-Nutzer, der beim Lesen von Drive-Inhalten impersoniert wird."
+    },
+    "folder_ids": {
+      "label": "Ordner-IDs",
+      "placeholder": "1AbCdEfGhIjKlMnOpQrStUvWxYz, 2AbCdEfGhIjKlMnOpQrStUvWxYz"
+    }
+  },
+  "actions": {
+    "add-folder": {
+      "label": "Ordner hinzufügen",
+      "description": "Einen Google-Drive-Ordner mit diesem Konnektor verknüpfen."
+    },
+    "sync-folder": {
+      "label": "Ordner synchronisieren",
+      "description": "Eine Synchronisierung für einen konfigurierten Google-Drive-Ordner anstoßen."
+    },
+    "remove-folder": {
+      "label": "Ordner entfernen",
+      "description": "Einen konfigurierten Google-Drive-Ordner entfernen und eine Bereinigungssynchronisierung anstoßen."
+    }
+  },
+  "resources": {
+    "folders": {
+      "label": "Ordner",
+      "description": "Für diesen Konnektor konfigurierte Google-Drive-Ordner."
+    }
+  },
+  "extra": {
+    "scope_label": "Ordner",
+    "admin": {
+      "folder_management": {
+        "title": "Ordnerverwaltung",
+        "description": "Füge einzelne Google-Drive-Ordner für diesen Konnektor hinzu oder entferne sie und stoße bei Bedarf ordnerbezogene Synchronisierungen an.",
+        "add_label": "Ordner-ID",
+        "add_placeholder": "1AbCdEfGhIjKlMnOpQrStUvWxYz",
+        "add_action": "Ordner hinzufügen",
+        "add_busy_label": "Ordner wird hinzugefügt...",
+        "empty": "Für diesen Google-Drive-Konnektor sind noch keine einzelnen Ordner konfiguriert.",
+        "sync_action": "Synchronisieren",
+        "sync_busy_label": "Synchronisierung läuft...",
+        "remove_action": "Entfernen",
+        "remove_busy_label": "Wird entfernt...",
+        "loading": "Google-Drive-Ordnernamen werden aufgelöst...",
+        "lookup_error": "Die Ordnernamen konnten gerade nicht geladen werden."
+      },
+      "folder_flash": {
+        "validation_title": "Ordner-ID erforderlich",
+        "validation_body": "Gib vor dem Absenden der Ordneraktion eine Google-Drive-Ordner-ID ein.",
+        "added_title": "Ordner hinzugefügt",
+        "added_body": "Der Google-Drive-Ordner wurde diesem Konnektor hinzugefügt. Plane einen Sync ein, wenn du ihn ingestieren willst.",
+        "add_error_title": "Ordner konnte nicht hinzugefügt werden",
+        "add_error_body": "Der Google-Drive-Ordner konnte gerade nicht hinzugefügt werden. Prüfe die Service-Verbindung und versuche es erneut.",
+        "sync_queued_title": "Ordner-Sync eingeplant",
+        "sync_queued_body": "Ein Google-Drive-Sync wurde aus der Ordnerverwaltung heraus eingeplant.",
+        "sync_error_title": "Ordner-Sync fehlgeschlagen",
+        "sync_error_body": "Der Google-Drive-Ordner-Sync konnte gerade nicht eingeplant werden. Prüfe die Service-Verbindung und versuche es erneut.",
+        "removed_title": "Ordner entfernt",
+        "removed_body": "Der Google-Drive-Ordner wurde entfernt und ein Bereinigungs-Sync wurde eingeplant, damit veraltete indexierte Dokumente verschwinden.",
+        "remove_error_title": "Ordner konnte nicht entfernt werden",
+        "remove_error_body": "Der Google-Drive-Ordner konnte gerade nicht entfernt werden. Prüfe die Service-Verbindung und versuche es erneut."
+      }
+    }
+  }
+}

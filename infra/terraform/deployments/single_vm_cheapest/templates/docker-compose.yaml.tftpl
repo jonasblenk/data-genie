@@ -1,0 +1,82 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${db_user}
+      POSTGRES_PASSWORD: ${db_password}
+      POSTGRES_DB: ${db_name}
+    volumes:
+      - /mnt/data-genie/postgres/data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${db_user} -d ${db_name}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    image: ${api_image}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      worker_http:
+        condition: service_started
+    environment:
+      DATA_GENIE_APP_ENV: ${environment}
+      DATA_GENIE_AUTH_MODE: ${auth_mode}
+      DATA_GENIE_DATABASE_URL: postgresql+psycopg://${db_user}:${db_password}@postgres:5432/${db_name}
+      DATA_GENIE_WORKER_BASE_URL: http://worker_http:8080
+      DATA_GENIE_WORKER_DRAIN_SHARED_SECRET: ${worker_drain_shared_secret}
+    expose:
+      - "8080"
+
+  worker_http:
+    image: ${worker_image}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATA_GENIE_APP_ENV: ${environment}
+      DATA_GENIE_DATABASE_URL: postgresql+psycopg://${db_user}:${db_password}@postgres:5432/${db_name}
+      DATA_GENIE_WORKER_DRAIN_SHARED_SECRET: ${worker_drain_shared_secret}
+    expose:
+      - "8080"
+
+  worker_loop:
+    image: ${worker_image}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["python", "-m", "app.main", "--run-loop", "--poll-interval-seconds", "${worker_poll_interval_seconds}"]
+    environment:
+      DATA_GENIE_APP_ENV: ${environment}
+      DATA_GENIE_DATABASE_URL: postgresql+psycopg://${db_user}:${db_password}@postgres:5432/${db_name}
+
+  web:
+    image: ${web_image}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      APP_ENV: ${environment}
+      VITE_API_BASE_URL: ""
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_started
+      api:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro

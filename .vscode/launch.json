@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Local Dev Stack",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "true",
+      "preLaunchTask": "Local Dev Stack"
+    },
+    {
+      "name": "Local Runtime Stack",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "true",
+      "preLaunchTask": "Local Runtime Stack"
+    }
+  ]
+}

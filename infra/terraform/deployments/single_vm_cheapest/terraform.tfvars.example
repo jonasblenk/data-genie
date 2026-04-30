@@ -1,0 +1,42 @@
+project_id = "your-gcp-project-id"
+region     = "europe-west1"
+zone       = "europe-west1-b"
+
+# This stack is intentionally single-environment.
+environment = "single"
+
+# Update this when rolling out a new image set.
+image_tag = "latest"
+
+# Smallest practical default for this repo's cheap VM deployment.
+machine_type      = "e2-small"
+boot_disk_size_gb = 15
+boot_disk_type    = "pd-balanced"
+postgres_disk_size_gb = 15
+
+# Restrict this in real deployments.
+web_source_ranges = ["0.0.0.0/0"]
+
+# Defaults to development auth because this is the simplest startup path.
+auth_mode      = "development"
+
+# Continuous worker polling loop interval.
+worker_poll_interval_seconds = 15
+
+# Optional: map container env vars to existing Secret Manager secret IDs.
+# Create the secrets separately before deployment. This is mainly for bootstrap,
+# auth, and infra env vars. Runtime LLM, embedding, and connector values are
+# DB-backed by default; only inject extra vars here when you intentionally store
+# env:VAR_NAME references in admin settings or connector config.
+secret_manager_env_vars = {
+  # DATA_GENIE_AUTH_SESSION_SECRET      = "data-genie-auth-session-secret"
+  # DATA_GENIE_GOOGLE_SSO_CLIENT_SECRET = "data-genie-google-sso-client-secret"
+  # DATA_GENIE_JIRA_OAUTH_CLIENT_SECRET = "data-genie-jira-oauth-client-secret"
+  # DRIVE_SA_JSON                       = "data-genie-drive-sa-json"
+}
+
+# Optional: plain-text env vars for non-secret values.
+plain_env_vars = {
+  # DATA_GENIE_APP_ENV = "single"
+  # DATA_GENIE_FOO     = "bar"
+}

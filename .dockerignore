@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/*.pyc
+**/*.pyo
+.git
+.gitignore
+apps/web/dist
+infra/.terraform
+infra/terraform/.terraform
+infra/terraform/**/*.tfstate
+infra/terraform/**/*.tfstate.*

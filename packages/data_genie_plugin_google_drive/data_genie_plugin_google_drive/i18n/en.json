@@ -1,0 +1,76 @@
+{
+  "plugin": {
+    "label": "Google Drive"
+  },
+  "config_fields": {
+    "drive_id": {
+      "label": "Shared drive ID",
+      "placeholder": "0AExampleDriveId"
+    },
+    "delegated_user_email": {
+      "label": "Delegated user email",
+      "placeholder": "workspace-service-user@example.com",
+      "help_text": "Google Workspace user to impersonate when reading Drive content."
+    },
+    "folder_ids": {
+      "label": "Folder IDs",
+      "placeholder": "folder-123, folder-456"
+    }
+  },
+  "actions": {
+    "add-folder": {
+      "label": "Add folder",
+      "description": "Attach a Google Drive folder to this connector."
+    },
+    "sync-folder": {
+      "label": "Sync folder",
+      "description": "Queue a sync for one configured Google Drive folder."
+    },
+    "remove-folder": {
+      "label": "Remove folder",
+      "description": "Remove a configured Google Drive folder and queue cleanup sync."
+    }
+  },
+  "resources": {
+    "folders": {
+      "label": "Folders",
+      "description": "Configured Google Drive folders for this connector."
+    }
+  },
+  "extra": {
+    "scope_label": "Folders",
+    "admin": {
+      "folder_management": {
+        "title": "Folder management",
+        "description": "Add or remove individual Google Drive folders for this connector and queue folder-level syncs when needed.",
+        "add_label": "Folder ID",
+        "add_placeholder": "1AbCdEfGhIjKlMnOpQrStUvWxYz",
+        "add_action": "Add folder",
+        "add_busy_label": "Adding folder...",
+        "empty": "No individual folders are configured yet for this Google Drive connector.",
+        "sync_action": "Sync",
+        "sync_busy_label": "Syncing...",
+        "remove_action": "Remove",
+        "remove_busy_label": "Removing...",
+        "loading": "Resolving Google Drive folder names...",
+        "lookup_error": "Folder names could not be loaded right now."
+      },
+      "folder_flash": {
+        "validation_title": "Folder ID required",
+        "validation_body": "Enter a Google Drive folder ID before submitting the folder action.",
+        "added_title": "Folder added",
+        "added_body": "The Google Drive folder was added to this connector. Queue a sync when you want to ingest it.",
+        "add_error_title": "Folder add failed",
+        "add_error_body": "The Google Drive folder could not be added right now. Check the service connection and try again.",
+        "sync_queued_title": "Folder sync queued",
+        "sync_queued_body": "A Google Drive sync was queued from the folder management flow.",
+        "sync_error_title": "Folder sync failed",
+        "sync_error_body": "The Google Drive folder sync could not be queued right now. Check the service connection and try again.",
+        "removed_title": "Folder removed",
+        "removed_body": "The Google Drive folder was removed and a cleanup sync was queued to remove stale indexed documents.",
+        "remove_error_title": "Folder remove failed",
+        "remove_error_body": "The Google Drive folder could not be removed right now. Check the service connection and try again."
+      }
+    }
+  }
+}

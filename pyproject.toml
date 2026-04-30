@@ -1,0 +1,13 @@
+[tool.uv.workspace]
+members = [
+  "apps/api",
+  "apps/worker",
+  "packages/python_shared",
+  "packages/data_genie_plugin_base",
+  "packages/data_genie_plugin_google_drive",
+  "packages/data_genie_plugin_jira",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

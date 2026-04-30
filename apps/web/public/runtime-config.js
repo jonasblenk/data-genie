@@ -1,0 +1,1 @@
+window.__DATA_GENIE_RUNTIME_CONFIG__ = window.__DATA_GENIE_RUNTIME_CONFIG__ ?? {};
