@@ -1,312 +1,256 @@
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-			"label": "Local Dev Setup",
-			"type": "shell",
-			"command": "pnpm dev:local:setup",
-			"options": {
-				"cwd": "${workspaceFolder}"
-			},
-			"problemMatcher": [],
-			"presentation": {
-				"reveal": "always",
-				"panel": "dedicated",
-				"clear": true
-			}
-		},
-		{
-			"label": "API Dev Server",
-			"type": "shell",
-			"command": "source ./scripts/local-dev-env.sh; pnpm dev:api",
-			"options": {
-				"cwd": "${workspaceFolder}",
-				"shell": {
-					"executable": "/usr/bin/bash",
-					"args": [
-						"-lc"
-					]
-				}
-			},
-			"isBackground": true,
-			"problemMatcher": {
-				"pattern": [
-					{
-						"regexp": "^(.*)$",
-						"message": 1
-					}
-				],
-				"background": {
-					"activeOnStart": true,
-					"beginsPattern": ".",
-					"endsPattern": "Uvicorn running on"
-				}
-			},
-			"presentation": {
-				"reveal": "always",
-				"panel": "dedicated",
-				"group": "local-dev-api",
-				"clear": true
-			}
-		},
-		{
-			"label": "Web Dev Server",
-			"type": "shell",
-			"command": "source ./scripts/local-dev-env.sh; pnpm dev:web",
-			"options": {
-				"cwd": "${workspaceFolder}",
-				"shell": {
-					"executable": "/usr/bin/bash",
-					"args": [
-						"-lc"
-					]
-				}
-			},
-			"isBackground": true,
-			"problemMatcher": {
-				"pattern": [
-					{
-						"regexp": "^(.*)$",
-						"message": 1
-					}
-				],
-				"background": {
-					"activeOnStart": true,
-					"beginsPattern": ".",
-					"endsPattern": "Local:"
-				}
-			},
-			"presentation": {
-				"reveal": "always",
-				"panel": "dedicated",
-				"group": "local-dev-web",
-				"clear": true
-			}
-		},
-		{
-			"label": "Web Runtime Server",
-			"type": "shell",
-			"command": "source ./scripts/local-dev-env.sh; pnpm build:web && PORT=3000 pnpm start:web",
-			"options": {
-				"cwd": "${workspaceFolder}",
-				"shell": {
-					"executable": "/usr/bin/bash",
-					"args": [
-						"-lc"
-					]
-				}
-			},
-			"isBackground": true,
-			"problemMatcher": {
-				"pattern": [
-					{
-						"regexp": "^(.*)$",
-						"message": 1
-					}
-				],
-				"background": {
-					"activeOnStart": true,
-					"beginsPattern": ".",
-					"endsPattern": "listening on"
-				}
-			},
-			"presentation": {
-				"reveal": "always",
-				"panel": "dedicated",
-				"group": "local-dev-web-runtime",
-				"clear": true
-			}
-		},
-		{
-			"label": "Worker HTTP Service",
-			"type": "shell",
-			"command": "source ./scripts/local-dev-env.sh; pnpm dev:worker:server",
-			"options": {
-				"cwd": "${workspaceFolder}",
-				"shell": {
-					"executable": "/usr/bin/bash",
-					"args": [
-						"-lc"
-					]
-				}
-			},
-			"isBackground": true,
-			"problemMatcher": {
-				"pattern": [
-					{
-						"regexp": "^(.*)$",
-						"message": 1
-					}
-				],
-				"background": {
-					"activeOnStart": true,
-					"beginsPattern": ".",
-					"endsPattern": "Uvicorn running on"
-				}
-			},
-			"presentation": {
-				"reveal": "always",
-				"panel": "dedicated",
-				"group": "local-dev-worker",
-				"clear": true
-			}
-		},
-		{
-			"label": "Local Dev Stack",
-			"dependsOrder": "sequence",
-			"dependsOn": [
-				"Local Dev Setup",
-				"Start Local Dev Servers"
-			],
-			"problemMatcher": []
-		},
-		{
-			"label": "Start Local Dev Servers",
-			"dependsOrder": "parallel",
-			"dependsOn": [
-				"API Dev Server",
-				"Web Dev Server",
-				"Worker HTTP Service"
-			],
-			"problemMatcher": []
-		},
-		{
-			"label": "Local Runtime Stack",
-			"dependsOrder": "sequence",
-			"dependsOn": [
-				"Local Dev Setup",
-				"Start Local Runtime Servers"
-			],
-			"problemMatcher": []
-		},
-		{
-			"label": "Start Local Runtime Servers",
-			"dependsOrder": "parallel",
-			"dependsOn": [
-				"API Dev Server",
-				"Web Runtime Server",
-				"Worker HTTP Service"
-			],
-			"problemMatcher": []
-		},
-		{
-			"label": "worker-refactor-tests",
-			"type": "shell",
-			"command": "/home/jonas/code/data-genie/.venv/bin/python -m pytest apps/worker/tests/test_settings.py apps/worker/tests/test_server.py -q",
-			"isBackground": false,
-			"problemMatcher": [
-				"$tsc"
-			],
-			"group": "test"
-		},
-		{
-			"label": "worker-refactor-tests-2",
-			"type": "shell",
-			"command": "/home/jonas/code/data-genie/.venv/bin/python -m pytest apps/worker/tests/test_settings.py apps/worker/tests/test_server.py -q",
-			"isBackground": false,
-			"problemMatcher": [
-				"$tsc"
-			],
-			"group": "test"
-		},
-		{
-			"label": "web-chat-refactor-verify",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck:web",
-				"&&",
-				"pnpm",
-				"lint:web"
-			],
-			"isBackground": false,
-			"group": "test"
-		},
-		{
-			"label": "web-chat-line293-verify",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck:web"
-			],
-			"isBackground": false,
-			"group": "test"
-		},
-		{
-			"label": "web-chat-union-fix-verify",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck:web"
-			],
-			"isBackground": false,
-			"group": "test"
-		},
-		{
-			"label": "web-chat-final-verify",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck:web"
-			],
-			"isBackground": false,
-			"group": "test"
-		},
-		{
-			"label": "web-chat-explicit-return-verify",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck:web"
-			],
-			"isBackground": false,
-			"group": "test"
-		},
-		{
-			"label": "web-chat-shared-type-verify",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck:web"
-			],
-			"isBackground": false,
-			"group": "test"
-		},
-		{
-			"label": "web-chat-render-type-fix-verify",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck:web"
-			],
-			"isBackground": false,
-			"group": "test"
-		},
-		{
-			"label": "web-chat-simplify-verify",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck:web",
-				"&&",
-				"pnpm",
-				"lint:web"
-			],
-			"isBackground": false,
-			"group": "test"
-		},
-		{
-			"label": "web-chat-dictionary-props-verify",
-			"type": "shell",
-			"command": "pnpm",
-			"args": [
-				"typecheck:web",
-				"&&",
-				"pnpm",
-				"lint:web"
-			],
-			"isBackground": false,
-			"group": "test"
-		}
-	]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Local Dev Setup",
+      "type": "shell",
+      "command": "pnpm dev:local:setup",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "API Dev Server",
+      "type": "shell",
+      "command": "source ./scripts/local-dev-env.sh; pnpm dev:api",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "/usr/bin/bash",
+          "args": [
+            "-lc"
+          ]
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": [
+          {
+            "regexp": "^(.*)$",
+            "message": 1
+          }
+        ],
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Uvicorn running on"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "local-dev-api",
+        "clear": true
+      }
+    },
+    {
+      "label": "Web Dev Server",
+      "type": "shell",
+      "command": "source ./scripts/local-dev-env.sh; pnpm dev:web",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "/usr/bin/bash",
+          "args": [
+            "-lc"
+          ]
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": [
+          {
+            "regexp": "^(.*)$",
+            "message": 1
+          }
+        ],
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Local:"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "local-dev-web",
+        "clear": true
+      }
+    },
+    {
+      "label": "Web Runtime Server",
+      "type": "shell",
+      "command": "source ./scripts/local-dev-env.sh; pnpm build:web && PORT=3000 pnpm start:web",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "/usr/bin/bash",
+          "args": [
+            "-lc"
+          ]
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": [
+          {
+            "regexp": "^(.*)$",
+            "message": 1
+          }
+        ],
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "listening on"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "local-dev-web-runtime",
+        "clear": true
+      }
+    },
+    {
+      "label": "Local Dev Stack",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Local Dev Setup",
+        "Start Local Dev Servers"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Local Dev Servers",
+      "dependsOrder": "parallel",
+      "dependsOn": [
+        "API Dev Server",
+        "Web Dev Server"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Local Runtime Stack",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Local Dev Setup",
+        "Start Local Runtime Servers"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Local Runtime Servers",
+      "dependsOrder": "parallel",
+      "dependsOn": [
+        "API Dev Server",
+        "Web Runtime Server"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "web-chat-refactor-verify",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "typecheck:web",
+        "&&",
+        "pnpm",
+        "lint:web"
+      ],
+      "isBackground": false,
+      "group": "test"
+    },
+    {
+      "label": "web-chat-line293-verify",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "typecheck:web"
+      ],
+      "isBackground": false,
+      "group": "test"
+    },
+    {
+      "label": "web-chat-union-fix-verify",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "typecheck:web"
+      ],
+      "isBackground": false,
+      "group": "test"
+    },
+    {
+      "label": "web-chat-final-verify",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "typecheck:web"
+      ],
+      "isBackground": false,
+      "group": "test"
+    },
+    {
+      "label": "web-chat-explicit-return-verify",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "typecheck:web"
+      ],
+      "isBackground": false,
+      "group": "test"
+    },
+    {
+      "label": "web-chat-shared-type-verify",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "typecheck:web"
+      ],
+      "isBackground": false,
+      "group": "test"
+    },
+    {
+      "label": "web-chat-render-type-fix-verify",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "typecheck:web"
+      ],
+      "isBackground": false,
+      "group": "test"
+    },
+    {
+      "label": "web-chat-simplify-verify",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "typecheck:web",
+        "&&",
+        "pnpm",
+        "lint:web"
+      ],
+      "isBackground": false,
+      "group": "test"
+    },
+    {
+      "label": "web-chat-dictionary-props-verify",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "typecheck:web",
+        "&&",
+        "pnpm",
+        "lint:web"
+      ],
+      "isBackground": false,
+      "group": "test"
+    }
+  ]
 }

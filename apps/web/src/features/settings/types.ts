@@ -1,1 +1,1 @@
-export type SettingsTabId = "integrations";
+export type SettingsTabId = "preferences";

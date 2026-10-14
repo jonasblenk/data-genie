@@ -20,7 +20,9 @@ export type AdminNavigationItem = {
   icon: LucideIcon;
 };
 
-export function getAdminNavigationItems(dict: Dictionary): AdminNavigationItem[] {
+export function getAdminNavigationItems(
+  dict: Dictionary,
+): AdminNavigationItem[] {
   return [
     {
       id: "status",
@@ -29,34 +31,10 @@ export function getAdminNavigationItems(dict: Dictionary): AdminNavigationItem[]
       icon: Gauge,
     },
     {
-      id: "connectors",
-      to: "/admin/connectors",
-      label: dict.connectorsPage.tabs.connectors,
-      icon: Cable,
-    },
-    {
-      id: "synchronization",
-      to: "/admin/synchronization",
-      label: dict.connectorsPage.tabs.sync,
-      icon: CloudSync,
-    },
-    {
       id: "providers",
       to: "/admin/providers",
       label: dict.connectorsPage.tabs.providers,
       icon: Bot,
-    },
-    {
-      id: "embeddings",
-      to: "/admin/embeddings",
-      label: dict.connectorsPage.tabs.embeddings,
-      icon: VectorSquare,
-    },
-    {
-      id: "documents",
-      to: "/admin/documents",
-      label: dict.connectorsPage.tabs.documents,
-      icon: FileText,
     },
     {
       id: "users",

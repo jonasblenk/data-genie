@@ -14,7 +14,6 @@ from app.admin_settings.service import AdminSettingsService
 from app.auth.service import CurrentActor, ensure_actor_persisted
 from app.chat.helpers import (
     build_conversation_history_turns,
-    build_contextual_retrieval_query,
     dedupe_serialized_chat_citations,
     derive_latest_user_message_from_messages,
     encode_pseudo_id,
@@ -23,7 +22,7 @@ from app.chat.helpers import (
     should_auto_update_chat_session_title,
     sort_chat_messages_for_display,
 )
-from app.chat.providers import ChatProvider, LiveDocumentContext, build_chat_provider_from_configuration
+from app.chat.providers import ChatProvider, build_chat_provider_from_configuration
 from app.chat.orchestrator import ChatOrchestrator
 from app.chat.schemas import (
     ChatQueryResponse,
@@ -33,11 +32,8 @@ from app.chat.schemas import (
     ChatSessionRecord,
     ChatSettingsRecord,
 )
-from app.chat.tool_registry import ChatToolRegistry, build_chat_tool_registry
 from app.config import get_settings
-from data_genie_plugin_base import ConnectorType
 from app.db.models import (
-    ActionApproval,
     AuditActorType,
     AuditEvent,
     AuditSeverity,
@@ -45,17 +41,12 @@ from app.db.models import (
     ChatRole,
     ChatSession,
 )
-from app.retrieval.service import RetrievalSearchHit, RetrievalService
-
-MAX_LIVE_DOCUMENT_TOOL_READS = 20
 
 
 @dataclass(slots=True)
 class ChatService:
     session: Session
     provider: ChatProvider
-    tool_registry: ChatToolRegistry | None = None
-    iterative_search_enabled: bool = False
 
     def list_sessions(
         self,
@@ -68,7 +59,9 @@ class ChatService:
         query = (
             select(ChatSession)
             .where(ChatSession.user_id == persisted_actor.user_id)
-            .order_by(ChatSession.updated_at.desc(), ChatSession.created_at.desc(), ChatSession.id.desc())
+            .order_by(
+                ChatSession.updated_at.desc(), ChatSession.created_at.desc(), ChatSession.id.desc()
+            )
         )
         if cursor:
             updated_at, created_at, session_id = self._decode_session_cursor(cursor)
@@ -89,7 +82,7 @@ class ChatService:
         session_models = self.session.execute(query.limit(limit + 1)).scalars().all()
         has_more = len(session_models) > limit
         page_models = session_models[:limit]
-        approval_by_session_id = self._list_latest_approval_ids(page_models)
+        approval_by_session_id: dict[UUID, str] = {}
         messages_by_session_id = self._list_messages_by_session_id(page_models)
         items = [
             self._serialize_session(
@@ -99,24 +92,36 @@ class ChatService:
             )
             for model in page_models
         ]
-        next_cursor = self._encode_session_cursor(page_models[-1]) if has_more and page_models else None
-        return ChatSessionPageRecord.model_validate({
-            "items": items,
-            "next_cursor": next_cursor,
-            "has_more": has_more,
-        })
+        next_cursor = (
+            self._encode_session_cursor(page_models[-1]) if has_more and page_models else None
+        )
+        return ChatSessionPageRecord.model_validate(
+            {
+                "items": items,
+                "next_cursor": next_cursor,
+                "has_more": has_more,
+            }
+        )
 
     def get_chat_settings(self) -> ChatSettingsRecord:
-        return ChatSettingsRecord.model_validate(AdminSettingsService(self.session).get_chat_settings_summary())
+        return ChatSettingsRecord.model_validate(
+            AdminSettingsService(self.session).get_chat_settings_summary()
+        )
 
-    def get_session_detail(self, *, session_id: UUID, actor: CurrentActor) -> ChatSessionDetailRecord:
-        session_model, _persisted_actor = self._get_owned_session(session_id=session_id, actor=actor)
-        approval_id = self._list_latest_approval_ids([session_model]).get(session_model.id)
+    def get_session_detail(
+        self, *, session_id: UUID, actor: CurrentActor
+    ) -> ChatSessionDetailRecord:
+        session_model, _persisted_actor = self._get_owned_session(
+            session_id=session_id, actor=actor
+        )
+        approval_id = None
         messages = self._list_messages_by_session_id([session_model]).get(session_model.id, [])
-        return ChatSessionDetailRecord.model_validate({
-            **self._serialize_session(session_model, approval_id, messages),
-            "messages": [self._serialize_message(message) for message in messages],
-        })
+        return ChatSessionDetailRecord.model_validate(
+            {
+                **self._serialize_session(session_model, approval_id, messages),
+                "messages": [self._serialize_message(message) for message in messages],
+            }
+        )
 
     def create_session(
         self,
@@ -124,8 +129,7 @@ class ChatService:
         actor: CurrentActor,
         pseudo_id: str | None = None,
         message: str = "",
-        chat_mode: str = "grounded",
-        connector_types: Sequence[ConnectorType] = (),
+        chat_mode: str = "general",
         model_key: str | None = None,
     ) -> ChatSessionRecord:
         persisted_actor = ensure_actor_persisted(self.session, actor)
@@ -136,10 +140,11 @@ class ChatService:
         )
         session_model = ChatSession(
             user_id=persisted_user_id,
-            pseudo_id=self._allocate_pseudo_id(user_id=persisted_user_id, requested_pseudo_id=pseudo_id),
+            pseudo_id=self._allocate_pseudo_id(
+                user_id=persisted_user_id, requested_pseudo_id=pseudo_id
+            ),
             title=None,
             chat_mode=normalize_chat_mode(chat_mode),
-            connector_types_json=list(connector_types),
             selected_model_key=runtime.key,
             provider=runtime.configuration.provider or "preview",
             model=runtime.configuration.model or "preview",
@@ -156,7 +161,6 @@ class ChatService:
         actor: CurrentActor,
         title: str | None = None,
         chat_mode: str | None = None,
-        connector_types: Sequence[ConnectorType] | None = None,
         model_key: str | None = None,
     ) -> ChatSessionRecord:
         session_model, persisted_actor = self._get_owned_session(session_id=session_id, actor=actor)
@@ -164,8 +168,6 @@ class ChatService:
             session_model.title = normalize_chat_session_title(title)
         if chat_mode is not None:
             session_model.chat_mode = normalize_chat_mode(chat_mode)
-        if connector_types is not None:
-            session_model.connector_types_json = list(connector_types)
         if model_key is not None:
             runtime = AdminSettingsService(self.session).resolve_chat_runtime_configuration(
                 model_key=model_key,
@@ -176,11 +178,13 @@ class ChatService:
             session_model.model = runtime.configuration.model or session_model.model
         self.session.commit()
         self.session.refresh(session_model)
-        approval_id = self._list_latest_approval_ids([session_model]).get(session_model.id)
+        approval_id = None
         return ChatSessionRecord.model_validate(self._serialize_session(session_model, approval_id))
 
     def delete_session(self, *, session_id: UUID, actor: CurrentActor) -> None:
-        session_model, _persisted_actor = self._get_owned_session(session_id=session_id, actor=actor)
+        session_model, _persisted_actor = self._get_owned_session(
+            session_id=session_id, actor=actor
+        )
         self.session.delete(session_model)
         self.session.commit()
 
@@ -190,11 +194,7 @@ class ChatService:
         session_id: UUID | None = None,
         message: str,
         chat_mode: str,
-        connector_types: Sequence[ConnectorType],
-        search_languages: Sequence[str] = (),
-        lexical_enabled: bool = False,
         web_search_enabled: bool = False,
-        max_citations: int,
         model_key: str | None = None,
         actor: CurrentActor,
         request_id: str,
@@ -205,25 +205,25 @@ class ChatService:
             session_id=session_id,
             actor=actor,
             normalized_message=normalized_message,
-            normalized_chat_mode=normalized_chat_mode,
-            connector_types=connector_types,
         )
         existing_messages: list[ChatMessage] = []
         if session_model is not None:
-            existing_messages = self._list_messages_by_session_id([session_model]).get(session_model.id, [])
+            existing_messages = self._list_messages_by_session_id([session_model]).get(
+                session_model.id, []
+            )
         conversation_history = build_conversation_history_turns(existing_messages)
-        retrieval_query = build_contextual_retrieval_query(
-            message=normalized_message,
-            messages=existing_messages,
-        )
         persisted_actor = ensure_actor_persisted(self.session, actor)
-        requested_model_key = model_key or (None if session_model is None else session_model.selected_model_key)
+        requested_model_key = model_key or (
+            None if session_model is None else session_model.selected_model_key
+        )
         chat_settings = AdminSettingsService(self.session).get_chat_settings_summary()
         if requested_model_key is None and chat_settings["default_model_key"] is None:
             resolved_runtime = None
             provider = self.provider
         else:
-            resolved_runtime = AdminSettingsService(self.session).resolve_chat_runtime_configuration(
+            resolved_runtime = AdminSettingsService(
+                self.session
+            ).resolve_chat_runtime_configuration(
                 model_key=requested_model_key,
                 actor=persisted_actor,
             )
@@ -233,13 +233,7 @@ class ChatService:
             existing_messages=existing_messages,
             conversation_history=conversation_history,
             normalized_message=normalized_message,
-            retrieval_query=retrieval_query,
-            normalized_chat_mode=normalized_chat_mode,
-            connector_types=connector_types,
-            search_languages=search_languages,
-            lexical_enabled=lexical_enabled,
             web_search_enabled=web_search_enabled,
-            max_citations=max_citations,
             provider=provider,
             actor=persisted_actor,
             request_id=request_id,
@@ -249,22 +243,19 @@ class ChatService:
             existing_messages=existing_messages,
             conversation_history=conversation_history,
             normalized_message=normalized_message,
-            normalized_chat_mode=normalized_chat_mode,
-            connector_types=connector_types,
-            search_languages=search_languages,
-            lexical_enabled=lexical_enabled,
             web_search_enabled=web_search_enabled,
-            retrieval_query=retrieval_query,
             actor=persisted_actor,
             request_id=request_id,
             result=result,
             selected_model_key=None if resolved_runtime is None else resolved_runtime.key,
         )
-        return ChatQueryResponse.model_validate(self._build_chat_response_payload(
-            session_model=session_model,
-            result=result,
-            selected_model_key=None if resolved_runtime is None else resolved_runtime.key,
-        ))
+        return ChatQueryResponse.model_validate(
+            self._build_chat_response_payload(
+                session_model=session_model,
+                result=result,
+                selected_model_key=None if resolved_runtime is None else resolved_runtime.key,
+            )
+        )
 
     def stream_answer_question(
         self,
@@ -272,11 +263,7 @@ class ChatService:
         session_id: UUID | None = None,
         message: str,
         chat_mode: str,
-        connector_types: Sequence[ConnectorType],
-        search_languages: Sequence[str] = (),
-        lexical_enabled: bool = False,
         web_search_enabled: bool = False,
-        max_citations: int,
         model_key: str | None = None,
         actor: CurrentActor,
         request_id: str,
@@ -287,25 +274,25 @@ class ChatService:
             session_id=session_id,
             actor=actor,
             normalized_message=normalized_message,
-            normalized_chat_mode=normalized_chat_mode,
-            connector_types=connector_types,
         )
         existing_messages: list[ChatMessage] = []
         if session_model is not None:
-            existing_messages = self._list_messages_by_session_id([session_model]).get(session_model.id, [])
+            existing_messages = self._list_messages_by_session_id([session_model]).get(
+                session_model.id, []
+            )
         conversation_history = build_conversation_history_turns(existing_messages)
-        retrieval_query = build_contextual_retrieval_query(
-            message=normalized_message,
-            messages=existing_messages,
-        )
         persisted_actor = ensure_actor_persisted(self.session, actor)
-        requested_model_key = model_key or (None if session_model is None else session_model.selected_model_key)
+        requested_model_key = model_key or (
+            None if session_model is None else session_model.selected_model_key
+        )
         chat_settings = AdminSettingsService(self.session).get_chat_settings_summary()
         if requested_model_key is None and chat_settings["default_model_key"] is None:
             resolved_runtime = None
             provider = self.provider
         else:
-            resolved_runtime = AdminSettingsService(self.session).resolve_chat_runtime_configuration(
+            resolved_runtime = AdminSettingsService(
+                self.session
+            ).resolve_chat_runtime_configuration(
                 model_key=requested_model_key,
                 actor=persisted_actor,
             )
@@ -315,18 +302,10 @@ class ChatService:
             try:
                 orchestrator = ChatOrchestrator(
                     provider=provider,
-                    tool_registry=None if normalized_chat_mode == "general" else self._get_tool_registry(),
-                    iterative_search_enabled=self.iterative_search_enabled,
                 )
                 stream = orchestrator.run_stream(
                     message=normalized_message,
-                    retrieval_query=retrieval_query,
-                    chat_mode=normalized_chat_mode,
-                    connector_types=connector_types,
-                    search_languages=search_languages,
-                    lexical_enabled=lexical_enabled,
                     web_search_enabled=web_search_enabled,
-                    max_citations=max_citations,
                     actor=persisted_actor,
                     request_id=request_id,
                     session_id=None if session_model is None else session_model.id,
@@ -349,114 +328,49 @@ class ChatService:
                     existing_messages=existing_messages,
                     conversation_history=conversation_history,
                     normalized_message=normalized_message,
-                    normalized_chat_mode=normalized_chat_mode,
-                    connector_types=connector_types,
-                    search_languages=search_languages,
-                    lexical_enabled=lexical_enabled,
                     web_search_enabled=web_search_enabled,
-                    retrieval_query=retrieval_query,
                     actor=persisted_actor,
                     request_id=request_id,
                     result=result,
                     selected_model_key=None if resolved_runtime is None else resolved_runtime.key,
                 )
-                yield "run.completed", {
-                    "run_id": request_id,
-                    "session_id": None if session_model is None else str(session_model.id),
-                    "message_id": None if assistant_message is None else str(assistant_message.id),
-                    **self._build_chat_response_payload(
-                        session_model=session_model,
-                        result=result,
-                        selected_model_key=None if resolved_runtime is None else resolved_runtime.key,
-                    ),
-                }
+                yield (
+                    "run.completed",
+                    {
+                        "run_id": request_id,
+                        "session_id": None if session_model is None else str(session_model.id),
+                        "message_id": None
+                        if assistant_message is None
+                        else str(assistant_message.id),
+                        **self._build_chat_response_payload(
+                            session_model=session_model,
+                            result=result,
+                            selected_model_key=None
+                            if resolved_runtime is None
+                            else resolved_runtime.key,
+                        ),
+                    },
+                )
             except Exception as exc:
                 self._persist_chat_failure(
                     session_model=session_model,
                     conversation_history=conversation_history,
                     normalized_message=normalized_message,
-                    normalized_chat_mode=normalized_chat_mode,
-                    connector_types=connector_types,
-                    search_languages=search_languages,
-                    lexical_enabled=lexical_enabled,
                     web_search_enabled=web_search_enabled,
-                    retrieval_query=retrieval_query,
                     actor=persisted_actor,
                     request_id=request_id,
                     error=str(exc),
                 )
-                yield "run.failed", {
-                    "run_id": request_id,
-                    "session_id": None if session_model is None else str(session_model.id),
-                    "error": str(exc),
-                }
+                yield (
+                    "run.failed",
+                    {
+                        "run_id": request_id,
+                        "session_id": None if session_model is None else str(session_model.id),
+                        "error": str(exc),
+                    },
+                )
 
         return generator()
-
-    def _load_live_document_contexts(
-        self,
-        *,
-        hits: Sequence[RetrievalSearchHit],
-        actor: CurrentActor,
-        request_id: str,
-        query: str,
-    ) -> tuple[list[LiveDocumentContext], list[dict[str, object]]]:
-        tool_registry = self._get_tool_registry()
-        if tool_registry is None:
-            return [], []
-
-        seen_document_ids: set[UUID] = set()
-        live_contexts: list[LiveDocumentContext] = []
-        tool_calls: list[dict[str, object]] = []
-
-        for citation_index, hit in enumerate(hits, start=1):
-            if len(live_contexts) >= MAX_LIVE_DOCUMENT_TOOL_READS:
-                break
-            if hit.document_id in seen_document_ids:
-                continue
-
-            seen_document_ids.add(hit.document_id)
-            try:
-                read_tool = tool_registry.get_read_tool(hit.connector_type)
-            except ValueError:
-                continue
-            try:
-                read_method = getattr(read_tool, "read_document", None) or getattr(read_tool, "read_issue", None)
-                if read_method is None:
-                    raise ValueError(f"Read tool {getattr(read_tool, 'name', 'unknown')} does not support live reads.")
-                live_context = read_method(
-                    document_id=hit.document_id,
-                    principal_ids=tuple(actor.principal_ids),
-                    actor=actor,
-                    request_id=request_id,
-                    citation_index=citation_index,
-                    query=query,
-                )
-                live_contexts.append(live_context)
-                tool_calls.append(
-                    {
-                        "tool_name": live_context.tool_name,
-                        "connector_type": live_context.connector_type,
-                        "document_id": str(hit.document_id),
-                        "title": live_context.title,
-                        "source_url": live_context.source_url or hit.source_url,
-                        "status": "completed",
-                    }
-                )
-            except Exception as exc:
-                tool_calls.append(
-                    {
-                        "tool_name": getattr(read_tool, "name", "plugin_read_document"),
-                        "connector_type": hit.connector_type,
-                        "document_id": str(hit.document_id),
-                        "title": hit.title,
-                        "source_url": hit.source_url,
-                        "status": "failed",
-                        "error": str(exc),
-                    }
-                )
-
-        return live_contexts, tool_calls
 
     def _resolve_session_for_query(
         self,
@@ -464,15 +378,13 @@ class ChatService:
         session_id: UUID | None,
         actor: CurrentActor,
         normalized_message: str,
-        normalized_chat_mode: str,
-        connector_types: Sequence[ConnectorType],
+        normalized_chat_mode: str = "general",
     ) -> ChatSession | None:
         if session_id is None:
             return None
 
         session_model, persisted_actor = self._get_owned_session(session_id=session_id, actor=actor)
         session_model.chat_mode = normalized_chat_mode
-        session_model.connector_types_json = list(connector_types)
         session_model.provider = session_model.provider or "preview"
         session_model.model = session_model.model or "preview"
         persisted_user_id = _require_actor_user_id(persisted_actor)
@@ -480,7 +392,9 @@ class ChatService:
             session_model.user_id = persisted_user_id
         return session_model
 
-    def _get_owned_session(self, *, session_id: UUID, actor: CurrentActor) -> tuple[ChatSession, CurrentActor]:
+    def _get_owned_session(
+        self, *, session_id: UUID, actor: CurrentActor
+    ) -> tuple[ChatSession, CurrentActor]:
         persisted_actor = ensure_actor_persisted(self.session, actor)
         session_model = self.session.execute(
             select(ChatSession).where(
@@ -491,27 +405,6 @@ class ChatService:
         if session_model is None:
             raise ValueError("Chat session was not found.")
         return session_model, persisted_actor
-
-    def _list_latest_approval_ids(self, session_models: Sequence[ChatSession]) -> dict[UUID, str]:
-        session_ids = [session_model.id for session_model in session_models]
-        if not session_ids:
-            return {}
-
-        approvals = (
-            self.session.execute(
-                select(ActionApproval)
-                .where(ActionApproval.session_id.in_(session_ids))
-                .order_by(ActionApproval.created_at.desc())
-            )
-            .scalars()
-            .all()
-        )
-        latest_by_session_id: dict[UUID, str] = {}
-        for approval in approvals:
-            if approval.session_id is None or approval.session_id in latest_by_session_id:
-                continue
-            latest_by_session_id[approval.session_id] = str(approval.id)
-        return latest_by_session_id
 
     def _list_messages_by_session_id(
         self,
@@ -530,7 +423,9 @@ class ChatService:
             .scalars()
             .all()
         )
-        messages_by_session_id: dict[UUID, list[ChatMessage]] = {session_id: [] for session_id in session_ids}
+        messages_by_session_id: dict[UUID, list[ChatMessage]] = {
+            session_id: [] for session_id in session_ids
+        }
         for message in messages:
             messages_by_session_id.setdefault(message.session_id, []).append(message)
         for session_id, session_messages in messages_by_session_id.items():
@@ -549,8 +444,8 @@ class ChatService:
             "pseudo_id": session_model.pseudo_id,
             "title": session_model.title,
             "message": latest_user_message,
-            "chat_mode": normalize_chat_mode(session_model.chat_mode),
-            "connector_types": list(session_model.connector_types_json or []),
+            "chat_mode": "general",
+            "connector_types": [],
             "selected_model_key": session_model.selected_model_key,
             "approval_id": approval_id,
             "created_at": session_model.created_at,
@@ -558,57 +453,59 @@ class ChatService:
         }
 
     def _serialize_message(self, message: ChatMessage) -> dict[str, object]:
-        citations = dedupe_serialized_chat_citations(message.citations_json)
-        return ChatSessionMessageRecord.model_validate({
-            "id": str(message.id),
-            "role": message.role.value,
-            "content": message.content,
-            "citations": [
-                {
-                    "kind": citation.get("kind", "retrieval"),
-                    "document_id": citation.get("document_id"),
-                    "chunk_id": citation.get("chunk_id"),
-                    "connector_type": citation.get("connector_type") or "web",
-                    "title": citation.get("title"),
-                    "source_url": citation.get("source_url"),
-                    "citation_text": citation.get("citation_text"),
-                    "path": citation.get("path"),
-                    "snippet": citation.get("snippet"),
-                    "score": citation.get("score"),
-                }
-                for citation in citations
-            ],
-            "tool_calls": [
-                {
-                    "id": tool_call.get("id"),
-                    "phase": tool_call.get("phase"),
-                    "tool_name": tool_call.get("tool_name"),
-                    "connector_type": tool_call.get("connector_type"),
-                    "tool_kind": tool_call.get("tool_kind"),
-                    "plugin_id": tool_call.get("plugin_id"),
-                    "plugin_label": tool_call.get("plugin_label"),
-                    "llm_initiated": bool(tool_call.get("llm_initiated")),
-                    "arguments": tool_call.get("arguments") or {},
-                    "result": tool_call.get("result"),
-                    "result_summary": tool_call.get("result_summary"),
-                    "approval_id": tool_call.get("approval_id"),
-                    "approval_status": tool_call.get("approval_status"),
-                    "document_id": tool_call.get("document_id"),
-                    "title": tool_call.get("title"),
-                    "source_url": tool_call.get("source_url"),
-                    "status": tool_call.get("status"),
-                    "started_at": tool_call.get("started_at"),
-                    "completed_at": tool_call.get("completed_at"),
-                    "error": tool_call.get("error"),
-                }
-                for tool_call in message.tool_calls_json
-            ],
-            "generation_provider": message.generation_provider,
-            "generation_model": message.generation_model,
-            "generation_usage": message.generation_usage_json,
-            "response_duration_seconds": message.response_duration_seconds,
-            "created_at": message.created_at,
-        }).model_dump(mode="python")
+        citations = [entry for entry in message.citations_json if entry.get("kind") == "web"]
+        return ChatSessionMessageRecord.model_validate(
+            {
+                "id": str(message.id),
+                "role": message.role.value,
+                "content": message.content,
+                "citations": [
+                    {
+                        "kind": citation.get("kind", "retrieval"),
+                        "document_id": citation.get("document_id"),
+                        "chunk_id": citation.get("chunk_id"),
+                        "connector_type": citation.get("connector_type") or "web",
+                        "title": citation.get("title"),
+                        "source_url": citation.get("source_url"),
+                        "citation_text": citation.get("citation_text"),
+                        "path": citation.get("path"),
+                        "snippet": citation.get("snippet"),
+                        "score": citation.get("score"),
+                    }
+                    for citation in citations
+                ],
+                "tool_calls": [
+                    {
+                        "id": tool_call.get("id"),
+                        "phase": tool_call.get("phase"),
+                        "tool_name": tool_call.get("tool_name"),
+                        "connector_type": tool_call.get("connector_type"),
+                        "tool_kind": tool_call.get("tool_kind"),
+                        "plugin_id": tool_call.get("plugin_id"),
+                        "plugin_label": tool_call.get("plugin_label"),
+                        "llm_initiated": bool(tool_call.get("llm_initiated")),
+                        "arguments": tool_call.get("arguments") or {},
+                        "result": tool_call.get("result"),
+                        "result_summary": tool_call.get("result_summary"),
+                        "approval_id": tool_call.get("approval_id"),
+                        "approval_status": tool_call.get("approval_status"),
+                        "document_id": tool_call.get("document_id"),
+                        "title": tool_call.get("title"),
+                        "source_url": tool_call.get("source_url"),
+                        "status": tool_call.get("status"),
+                        "started_at": tool_call.get("started_at"),
+                        "completed_at": tool_call.get("completed_at"),
+                        "error": tool_call.get("error"),
+                    }
+                    for tool_call in []
+                ],
+                "generation_provider": message.generation_provider,
+                "generation_model": message.generation_model,
+                "generation_usage": message.generation_usage_json,
+                "response_duration_seconds": message.response_duration_seconds,
+                "created_at": message.created_at,
+            }
+        ).model_dump(mode="python")
 
     def _encode_session_cursor(self, session_model: ChatSession) -> str:
         payload = json.dumps(
@@ -659,31 +556,18 @@ class ChatService:
         existing_messages: Sequence[ChatMessage],
         conversation_history,
         normalized_message: str,
-        retrieval_query: str,
-        normalized_chat_mode: str,
-        connector_types: Sequence[ConnectorType],
-        search_languages: Sequence[str],
-        lexical_enabled: bool,
+        normalized_chat_mode: str = "general",
         web_search_enabled: bool,
-        max_citations: int,
         provider: ChatProvider,
         actor: CurrentActor,
         request_id: str,
     ):
         orchestrator = ChatOrchestrator(
             provider=provider,
-            tool_registry=None if normalized_chat_mode == "general" else self._get_tool_registry(),
-            iterative_search_enabled=self.iterative_search_enabled,
         )
         stream = orchestrator.run_stream(
             message=normalized_message,
-            retrieval_query=retrieval_query,
-            chat_mode=normalized_chat_mode,
-            connector_types=connector_types,
-            search_languages=search_languages,
-            lexical_enabled=lexical_enabled,
             web_search_enabled=web_search_enabled,
-            max_citations=max_citations,
             actor=actor,
             request_id=request_id,
             session_id=None if session_model is None else session_model.id,
@@ -702,12 +586,8 @@ class ChatService:
         existing_messages: Sequence[ChatMessage],
         conversation_history: Sequence[object],
         normalized_message: str,
-        normalized_chat_mode: str,
-        connector_types: Sequence[ConnectorType],
-        search_languages: Sequence[str],
-        lexical_enabled: bool,
+        normalized_chat_mode: str = "general",
         web_search_enabled: bool,
-        retrieval_query: str,
         actor: CurrentActor,
         request_id: str,
         result,
@@ -715,16 +595,19 @@ class ChatService:
     ) -> ChatMessage | None:
         assistant_message: ChatMessage | None = None
         if session_model is not None:
-            previous_latest_user_message = derive_latest_user_message_from_messages(existing_messages)
+            previous_latest_user_message = derive_latest_user_message_from_messages(
+                existing_messages
+            )
             if should_auto_update_chat_session_title(
                 current_title=session_model.title,
                 previous_latest_user_message=previous_latest_user_message,
             ):
                 session_model.title = normalize_chat_session_title(normalized_message)
             session_model.chat_mode = normalized_chat_mode
-            session_model.connector_types_json = list(connector_types)
             session_model.selected_model_key = selected_model_key
-            session_model.provider = result.generation_provider or session_model.provider or "preview"
+            session_model.provider = (
+                result.generation_provider or session_model.provider or "preview"
+            )
             session_model.model = result.generation_model or session_model.model or "preview"
             user_message_created_at = datetime.now(UTC)
             self.session.add(
@@ -740,10 +623,7 @@ class ChatService:
                 role=ChatRole.ASSISTANT,
                 content=result.answer,
                 created_at=user_message_created_at + timedelta(microseconds=1),
-                citations_json=[
-                    citation.to_dict()
-                    for citation in result.citations
-                ],
+                citations_json=[citation.to_dict() for citation in result.citations],
                 tool_calls_json=list(result.tool_calls),
                 generation_provider=result.generation_provider,
                 generation_model=result.generation_model,
@@ -763,12 +643,8 @@ class ChatService:
                 target_id=request_id,
                 metadata_json={
                     "message": normalized_message,
-                    "retrieval_query": retrieval_query if normalized_chat_mode == "grounded" else None,
                     "session_id": None if session_model is None else str(session_model.id),
                     "chat_mode": normalized_chat_mode,
-                    "connector_types": [connector_type for connector_type in connector_types],
-                    "search_languages": list(search_languages),
-                    "lexical_enabled": lexical_enabled,
                     "web_search_enabled": web_search_enabled,
                     "conversation_history_turn_count": len(conversation_history),
                     "citation_count": len(result.citations),
@@ -802,12 +678,8 @@ class ChatService:
         session_model: ChatSession | None,
         conversation_history: Sequence[object],
         normalized_message: str,
-        normalized_chat_mode: str,
-        connector_types: Sequence[ConnectorType],
-        search_languages: Sequence[str],
-        lexical_enabled: bool,
+        normalized_chat_mode: str = "general",
         web_search_enabled: bool,
-        retrieval_query: str,
         actor: CurrentActor,
         request_id: str,
         error: str,
@@ -823,12 +695,8 @@ class ChatService:
                 target_id=request_id,
                 metadata_json={
                     "message": normalized_message,
-                    "retrieval_query": retrieval_query if normalized_chat_mode == "grounded" else None,
                     "session_id": None if session_model is None else str(session_model.id),
                     "chat_mode": normalized_chat_mode,
-                    "connector_types": [connector_type for connector_type in connector_types],
-                    "search_languages": list(search_languages),
-                    "lexical_enabled": lexical_enabled,
                     "web_search_enabled": web_search_enabled,
                     "conversation_history_turn_count": len(conversation_history),
                     "error": error,
@@ -860,20 +728,12 @@ class ChatService:
             "tool_calls": list(result.tool_calls),
         }
 
-    def _get_tool_registry(self) -> ChatToolRegistry:
-        if self.tool_registry is not None:
-            return self.tool_registry
-        return build_chat_tool_registry(self.session)
-
 
 def get_chat_service(session: Session) -> ChatService:
     configuration = AdminSettingsService(session).get_effective_chat_configuration()
-    tool_registry = build_chat_tool_registry(session)
     return ChatService(
         session=session,
         provider=build_chat_provider_from_configuration(configuration),
-        tool_registry=tool_registry,
-        iterative_search_enabled=get_settings().chat_iterative_search_enabled,
     )
 
 

@@ -38,7 +38,6 @@ deploy_to_vm() {
   local image_prefix="${registry_host}/${project_id}/${repository}"
   local web_image="${image_prefix}/data-genie-web:${version}"
   local api_image="${image_prefix}/data-genie-api:${version}"
-  local worker_image="${image_prefix}/data-genie-worker:${version}"
   local remote_script
 
   remote_script="$(cat <<EOF
@@ -62,19 +61,18 @@ sudo test -f /opt/data-genie/compose.secrets.yaml
 sudo sed -i \
   -e "s|image: .*data-genie-web:[^[:space:]]*|image: ${web_image}|" \
   -e "s|image: .*data-genie-api:[^[:space:]]*|image: ${api_image}|" \
-  -e "s|image: .*data-genie-worker:[^[:space:]]*|image: ${worker_image}|" \
   /opt/data-genie/compose.yaml
 
 sudo gcloud auth configure-docker ${registry_host} --quiet
 
 cd /opt/data-genie
-sudo docker compose -f compose.yaml -f compose.secrets.yaml pull api worker_http worker_loop web
+sudo docker compose -f compose.yaml -f compose.secrets.yaml pull api web
 sudo docker compose -f compose.yaml -f compose.secrets.yaml up -d postgres
 
 wait_for_postgres
 
 sudo docker compose -f compose.yaml -f compose.secrets.yaml run --rm api alembic upgrade head
-sudo docker compose -f compose.yaml -f compose.secrets.yaml up -d api worker_http worker_loop web caddy
+sudo docker compose -f compose.yaml -f compose.secrets.yaml up -d api web caddy
 EOF
 )"
 

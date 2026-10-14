@@ -4,7 +4,7 @@ import { AppSelect } from "@/components/app-select";
 import { ConfirmationDialog, DialogShell } from "@/components/ui/dialog";
 import { useAdminPageContext } from "../admin-context";
 import { EmptyStateCard } from "../admin-ui";
-import { DialogActions } from "./connector-dialog-sections";
+import { DialogActions } from "./dialog-actions";
 
 export function AdminCreateUserDialog({
   open,
@@ -47,7 +47,9 @@ export function AdminCreateUserDialog({
         <form id={formId} className="grid gap-4" onSubmit={onSubmit}>
           <div className="grid gap-4 md:grid-cols-2">
             <label className="block space-y-2">
-              <span className="app-kicker">{dict.connectorsPage.users.form.displayName}</span>
+              <span className="app-kicker">
+                {dict.connectorsPage.users.form.displayName}
+              </span>
               <input
                 type="text"
                 name="displayName"
@@ -55,12 +57,16 @@ export function AdminCreateUserDialog({
                 minLength={1}
                 maxLength={255}
                 disabled={isCreatingUser}
-                placeholder={dict.connectorsPage.users.form.displayNamePlaceholder}
+                placeholder={
+                  dict.connectorsPage.users.form.displayNamePlaceholder
+                }
                 className="app-input"
               />
             </label>
             <label className="block space-y-2">
-              <span className="app-kicker">{dict.connectorsPage.users.form.email}</span>
+              <span className="app-kicker">
+                {dict.connectorsPage.users.form.email}
+              </span>
               <input
                 type="email"
                 name="email"
@@ -74,14 +80,22 @@ export function AdminCreateUserDialog({
             </label>
           </div>
           <label className="block space-y-2">
-            <span className="app-kicker">{dict.connectorsPage.users.form.role}</span>
+            <span className="app-kicker">
+              {dict.connectorsPage.users.form.role}
+            </span>
             <AppSelect
               name="role"
               value="member"
               ariaLabel={dict.connectorsPage.users.form.role}
               options={[
-                { value: "member", label: dict.connectorsPage.users.roles.member },
-                { value: "admin", label: dict.connectorsPage.users.roles.admin },
+                {
+                  value: "member",
+                  label: dict.connectorsPage.users.roles.member,
+                },
+                {
+                  value: "admin",
+                  label: dict.connectorsPage.users.roles.admin,
+                },
               ]}
             />
           </label>
@@ -112,7 +126,10 @@ export function AdminDeleteUserDialog({
       open={open}
       onClose={onClose}
       title={dict.connectorsPage.actions.deleteUser}
-      description={dict.connectorsPage.users.deleteConfirm.replace("{email}", pendingUserEmail)}
+      description={dict.connectorsPage.users.deleteConfirm.replace(
+        "{email}",
+        pendingUserEmail,
+      )}
       cancelLabel={dict.connectorsPage.actions.cancel}
       confirmLabel={dict.connectorsPage.actions.deleteUser}
       confirmBusyLabel={dict.connectorsPage.flash.userDeletingLabel}

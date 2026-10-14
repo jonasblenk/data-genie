@@ -15,37 +15,21 @@ Usage:
   ./scripts/local-dev.sh [up]
   ./scripts/local-dev.sh setup
   ./scripts/local-dev.sh runtime
-  ./scripts/local-dev.sh sync-once
-  ./scripts/local-dev.sh worker-server
-  ./scripts/local-dev.sh worker-drain
-  ./scripts/local-dev.sh worker-loop
 
 Commands:
   up         Install dependencies, start the local Postgres container, run API migrations,
-             and start the API, Vite web app, and worker HTTP service together. This is the default.
+             and start the API and Vite web app together. This is the default.
   setup      Install dependencies, start the local Postgres container, and run API migrations.
   runtime    Install dependencies, start the local Postgres container, run API migrations,
-             and start the API, runtime-served web app, and worker HTTP service together.
-  sync-once  Process one queued worker sync job against the current local database.
-  worker-server  Start the worker HTTP service locally on port 8080.
-  worker-drain   POST a bounded drain request to the local worker HTTP service.
-  worker-loop    Poll continuously for queued sync jobs using the worker loop.
+             and start the API and runtime-served web app together.
 
 Environment overrides:
   .env values are loaded automatically from the repo root before defaults are applied.
   DATA_GENIE_DATABASE_URL   Defaults to postgresql+psycopg://postgres:postgres@localhost:5432/data_genie
   DATA_GENIE_AUTH_MODE      Defaults to development
-  DATA_GENIE_DEV_USER_EMAIL Optional development fallback user email for ACL-aware retrieval and chat
+  DATA_GENIE_DEV_USER_EMAIL Optional development fallback user email for local chat
   VITE_API_BASE_URL         Defaults to http://localhost:8000
-  DATA_GENIE_WORKER_BASE_URL Defaults to http://localhost:8080
-  DATA_GENIE_WORKER_DRAIN_MAX_RUNS Defaults to 1
-  DATA_GENIE_WORKER_DRAIN_REQUEUE_STALE_RUNNING_JOBS Defaults to false
-  DATA_GENIE_WORKER_DRAIN_SHARED_SECRET Optional shared secret sent as X-Data-Genie-Worker-Token
   DATA_GENIE_LOG_LEVEL      Defaults to DEBUG
-  DATA_GENIE_SOURCE_REQUEST_TIMEOUT_SECONDS Defaults to 10 for local worker runs
-  DATA_GENIE_SOURCE_REQUEST_MAX_RETRIES Defaults to 1 for local worker runs
-  DATA_GENIE_SOURCE_REQUEST_BACKOFF_SECONDS Defaults to 1 for local worker runs
-  DATA_GENIE_SOURCE_REQUEST_MAX_BACKOFF_SECONDS Defaults to 5 for local worker runs
 EOF
 }
 
@@ -176,66 +160,9 @@ run_api_migrations() {
   )
 }
 
-run_sync_once() {
-  log "Running one queued worker sync job."
-  (
-    cd "$ROOT_DIR"
-    uv run --directory apps/worker python -m app.main --sync-once
-  )
-}
 
-run_worker_server() {
-  log "Starting worker HTTP service on http://localhost:8080."
-  (
-    cd "$ROOT_DIR"
-    uv run --directory apps/worker uvicorn app.server:app --reload --host 0.0.0.0 --port 8080
-  )
-}
 
-run_worker_drain() {
-  log "Requesting a bounded worker drain from ${DATA_GENIE_WORKER_BASE_URL}."
-  python3 <<'PY'
-from __future__ import annotations
 
-import json
-import os
-import urllib.request
-
-base_url = os.environ["DATA_GENIE_WORKER_BASE_URL"].rstrip("/")
-max_runs = int(os.environ["DATA_GENIE_WORKER_DRAIN_MAX_RUNS"])
-requeue_stale_running_jobs = os.environ.get(
-    "DATA_GENIE_WORKER_DRAIN_REQUEUE_STALE_RUNNING_JOBS",
-    "false",
-).strip().lower() in {"1", "true", "yes", "on"}
-shared_secret = os.environ.get("DATA_GENIE_WORKER_DRAIN_SHARED_SECRET", "").strip()
-headers = {"Content-Type": "application/json"}
-if shared_secret:
-    headers["X-Data-Genie-Worker-Token"] = shared_secret
-request = urllib.request.Request(
-    url=f"{base_url}/internal/sync/drain",
-    method="POST",
-    headers=headers,
-    data=json.dumps(
-        {
-            "max_runs": max_runs,
-            "requeue_stale_running_jobs": requeue_stale_running_jobs,
-        }
-    ).encode("utf-8"),
-)
-with urllib.request.urlopen(request, timeout=30) as response:
-    payload = json.loads(response.read().decode("utf-8"))
-
-print(json.dumps(payload, indent=2, sort_keys=True))
-PY
-}
-
-run_worker_loop() {
-  log "Starting worker polling loop."
-  (
-    cd "$ROOT_DIR"
-    uv run --directory apps/worker python -m app.main --run-loop --poll-interval-seconds 5
-  )
-}
 
 start_stack() {
   local web_command="$1"
@@ -284,20 +211,12 @@ EOF
     "Data Genie Web" \
     "$(build_supervised_service_script "$web_label" "$web_command")"
 
-  log "Starting worker HTTP service on http://localhost:8080."
-  open_terminal_window \
-    "Data Genie Worker" \
-    "$(build_supervised_service_script "Worker HTTP service" "pnpm dev:worker:server")"
-
   cat <<EOF
 
 [local-dev] Stack is starting.
 [local-dev] Web:    http://localhost:3000
 [local-dev] API:    http://localhost:8000/api/health
-[local-dev] Worker: http://localhost:8080/health
 [local-dev] DB:     docker compose ps
-[local-dev] Worker queue drain:  pnpm dev:worker:drain
-[local-dev] Worker HTTP service: pnpm dev:worker:server
 
 EOF
 }
@@ -321,22 +240,6 @@ main() {
       ensure_database
       run_api_migrations
       start_stack "pnpm build:web && PORT=3000 pnpm start:web" "Web runtime server"
-      ;;
-    sync-once)
-      ensure_prerequisites
-      run_sync_once
-      ;;
-    worker-server)
-      ensure_prerequisites
-      run_worker_server
-      ;;
-    worker-drain)
-      ensure_prerequisites
-      run_worker_drain
-      ;;
-    worker-loop)
-      ensure_prerequisites
-      run_worker_loop
       ;;
     up)
       ensure_prerequisites

@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
-import { discoverLlmProviderModels, updateEmbeddingSettings, updateLlmProviderRegistry } from "@/lib/api";
+import {
+  discoverLlmProviderModels,
+  updateLlmProviderRegistry,
+} from "@/lib/api";
 import type { getDictionary } from "@/lib/i18n";
-import type { FlashState } from "../connectors/connector-form";
+import type { FlashState } from "./use-admin-page-model";
 import type { DiscoveredProviderModelsDialogState } from "../dialogs/admin-discovered-provider-models-dialog";
 import {
-  buildEmbeddingFormDraft,
   buildProviderRegistryDraft,
   getApiKeyValueForSave,
   getProviderRemainingModelCapacity,
   mergeDiscoveredProviderModels,
   splitDiscoveredProviderModels,
 } from "../tabs/admin-ai-settings-utils";
-import { buildEmptyEmbeddingSettings, buildEmptyLlmProviderRegistry } from "../utils/admin-defaults";
+import { buildEmptyLlmProviderRegistry } from "../utils/admin-defaults";
 import type { ActionMessages } from "./use-admin-page-model";
 
 export function useAdminAiSettings(
@@ -26,22 +28,21 @@ export function useAdminAiSettings(
   }) => Promise<boolean>,
   data: {
     llmProviderRegistry: Parameters<typeof buildProviderRegistryDraft>[0];
-    embeddingSettings: Parameters<typeof buildEmbeddingFormDraft>[0];
   },
   setFlash: (flash: FlashState | null) => void,
 ) {
   const [providerRegistryDraft, setProviderRegistryDraft] = useState(
     buildProviderRegistryDraft(buildEmptyLlmProviderRegistry()),
   );
-  const [embeddingDraft, setEmbeddingDraft] = useState(buildEmbeddingFormDraft(buildEmptyEmbeddingSettings()));
   const [discoveredProviderModelsDialog, setDiscoveredProviderModelsDialog] =
     useState<DiscoveredProviderModelsDialogState | null>(null);
 
   useEffect(() => {
-    setProviderRegistryDraft(buildProviderRegistryDraft(data.llmProviderRegistry));
-    setEmbeddingDraft(buildEmbeddingFormDraft(data.embeddingSettings));
+    setProviderRegistryDraft(
+      buildProviderRegistryDraft(data.llmProviderRegistry),
+    );
     setDiscoveredProviderModelsDialog(null);
-  }, [data.embeddingSettings, data.llmProviderRegistry]);
+  }, [data.llmProviderRegistry]);
 
   const saveProviderRegistryMutation = useMutation({
     mutationFn: () =>
@@ -60,20 +61,9 @@ export function useAdminAiSettings(
             origin: model.origin,
           })),
         })),
-        user_model_selection_enabled: providerRegistryDraft.user_model_selection_enabled,
+        user_model_selection_enabled:
+          providerRegistryDraft.user_model_selection_enabled,
         default_model_key: providerRegistryDraft.default_model_key,
-        available_search_languages: providerRegistryDraft.available_search_languages,
-        default_search_languages: providerRegistryDraft.default_search_languages,
-      }),
-  });
-  const saveEmbeddingMutation = useMutation({
-    mutationFn: () =>
-      updateEmbeddingSettings({
-        provider_id: embeddingDraft.provider_id,
-        base_url: embeddingDraft.base_url,
-        api_key: getApiKeyValueForSave(embeddingDraft.api_key_value),
-        model_id: embeddingDraft.model_id?.trim() || null,
-        timeout_seconds: embeddingDraft.timeout_seconds,
       }),
   });
   const discoverProviderModelsMutation = useMutation({
@@ -82,7 +72,9 @@ export function useAdminAiSettings(
       baseUrl,
       apiKey,
     }: {
-      providerId: NonNullable<(typeof providerRegistryDraft.providers)[number]["provider_id"]>;
+      providerId: NonNullable<
+        (typeof providerRegistryDraft.providers)[number]["provider_id"]
+      >;
       baseUrl: string | null;
       apiKey: string | null;
     }) =>
@@ -93,7 +85,9 @@ export function useAdminAiSettings(
       }),
   });
 
-  async function handleSaveProviderRegistry(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSaveProviderRegistry(
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
     await runAdminAction({
       action: () => saveProviderRegistryMutation.mutateAsync(),
@@ -106,27 +100,18 @@ export function useAdminAiSettings(
     });
   }
 
-  async function handleSaveEmbeddingSettings(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    await runAdminAction({
-      action: () => saveEmbeddingMutation.mutateAsync(),
-      messages: {
-        successTitle: dict.connectorsPage.flash.llmUpdatedTitle,
-        successBody: dict.connectorsPage.flash.llmUpdatedBody,
-        errorTitle: dict.connectorsPage.flash.llmUpdateErrorTitle,
-        errorBody: dict.connectorsPage.flash.llmUpdateErrorBody,
-      },
-    });
-  }
-
   async function handleDiscoverProviderModels(
-    providerId: NonNullable<(typeof providerRegistryDraft.providers)[number]["provider_id"]>,
+    providerId: NonNullable<
+      (typeof providerRegistryDraft.providers)[number]["provider_id"]
+    >,
   ) {
     if (adminAccessRequired) {
       return;
     }
 
-    const provider = providerRegistryDraft.providers.find((entry) => entry.provider_id === providerId);
+    const provider = providerRegistryDraft.providers.find(
+      (entry) => entry.provider_id === providerId,
+    );
     if (!provider) {
       return;
     }
@@ -139,8 +124,15 @@ export function useAdminAiSettings(
         baseUrl: provider.base_url,
         apiKey: getApiKeyValueForSave(provider.api_key_value),
       });
-      const { newModels, matchedCount } = splitDiscoveredProviderModels(providerRegistryDraft, providerId, result.models);
-      const remainingCapacity = getProviderRemainingModelCapacity(providerRegistryDraft, providerId);
+      const { newModels, matchedCount } = splitDiscoveredProviderModels(
+        providerRegistryDraft,
+        providerId,
+        result.models,
+      );
+      const remainingCapacity = getProviderRemainingModelCapacity(
+        providerRegistryDraft,
+        providerId,
+      );
 
       if (remainingCapacity === 0) {
         setFlash({
@@ -186,21 +178,22 @@ export function useAdminAiSettings(
       return;
     }
 
-    const selectedModels = discoveredProviderModelsDialog.models.filter((model) =>
-      selectedKeys.includes(model.key),
+    const selectedModels = discoveredProviderModelsDialog.models.filter(
+      (model) => selectedKeys.includes(model.key),
     );
     if (selectedModels.length === 0) {
       return;
     }
 
-    setProviderRegistryDraft((currentDraft) =>
-      mergeDiscoveredProviderModels(
-        currentDraft,
-        discoveredProviderModelsDialog.providerId as NonNullable<
-          (typeof currentDraft.providers)[number]["provider_id"]
-        >,
-        selectedModels,
-      ).draft,
+    setProviderRegistryDraft(
+      (currentDraft) =>
+        mergeDiscoveredProviderModels(
+          currentDraft,
+          discoveredProviderModelsDialog.providerId as NonNullable<
+            (typeof currentDraft.providers)[number]["provider_id"]
+          >,
+          selectedModels,
+        ).draft,
     );
     setDiscoveredProviderModelsDialog(null);
     setFlash({
@@ -214,20 +207,16 @@ export function useAdminAiSettings(
 
   return {
     discoveredProviderModelsDialog,
-    embeddingDraft,
     handleDiscoverProviderModels,
     handleImportDiscoveredProviderModels,
-    handleSaveEmbeddingSettings,
     handleSaveProviderRegistry,
     providerRegistryDraft,
     setDiscoveredProviderModelsDialog,
-    setEmbeddingDraft,
     setProviderRegistryDraft,
     state: {
-      isSavingEmbedding: saveEmbeddingMutation.isPending,
       isSavingProviderRegistry: saveProviderRegistryMutation.isPending,
       discoveringProviderId: discoverProviderModelsMutation.isPending
-        ? discoverProviderModelsMutation.variables?.providerId ?? null
+        ? (discoverProviderModelsMutation.variables?.providerId ?? null)
         : null,
     },
   };

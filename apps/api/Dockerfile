@@ -11,13 +11,8 @@ WORKDIR /workspace
 
 COPY pyproject.toml uv.lock ./
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
-COPY apps/worker/pyproject.toml apps/worker/pyproject.toml
 COPY packages packages
 COPY apps/api apps/api
-
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends ocrmypdf tesseract-ocr ghostscript qpdf \
-  && rm -rf /var/lib/apt/lists/*
 
 RUN uv sync --frozen --no-dev --package data-genie-api
 

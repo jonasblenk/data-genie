@@ -8,7 +8,6 @@ import {
   streamChatPreviewData,
   type ChatLlmDebugRecord,
   type ChatMode,
-  type SearchLanguage,
   type ChatToolCallRecord,
 } from "@/lib/api";
 import {
@@ -17,11 +16,6 @@ import {
   updateChatThread,
 } from "@/lib/chat-threads";
 
-import {
-  parseChatMode,
-  parseConnectorSelectionFromFormData,
-  serializeConnectorSelection,
-} from "./connector-selection";
 import { toRenderableMessages } from "./chat-page-model";
 import {
   createOptimisticMessages,
@@ -44,14 +38,11 @@ export function useChatSubmission({
   clearStreamTimer,
   navigate,
   requestAutoScroll,
-  setApprovalError,
   setData,
   setDraftMessage,
   setOptimisticMessages,
   setRenderThreadMessages,
   selectedModelKey,
-  selectedSearchLanguages,
-  lexicalEnabled,
   webSearchEnabled,
   setTransientLlmDebug,
   threadId,
@@ -60,16 +51,21 @@ export function useChatSubmission({
   clearStreamTimer: () => void;
   navigate: NavigateFn;
   requestAutoScroll: (behavior?: ScrollBehavior) => void;
-  setApprovalError: React.Dispatch<React.SetStateAction<string | null>>;
-  setData: React.Dispatch<React.SetStateAction<Awaited<ReturnType<typeof getChatPreviewData>>>>;
+  setData: React.Dispatch<
+    React.SetStateAction<Awaited<ReturnType<typeof getChatPreviewData>>>
+  >;
   setDraftMessage: React.Dispatch<React.SetStateAction<string>>;
-  setOptimisticMessages: React.Dispatch<React.SetStateAction<ChatRenderMessage[]>>;
-  setRenderThreadMessages: React.Dispatch<React.SetStateAction<ChatRenderMessage[]>>;
+  setOptimisticMessages: React.Dispatch<
+    React.SetStateAction<ChatRenderMessage[]>
+  >;
+  setRenderThreadMessages: React.Dispatch<
+    React.SetStateAction<ChatRenderMessage[]>
+  >;
   selectedModelKey: string | null;
-  selectedSearchLanguages: SearchLanguage[];
-  lexicalEnabled: boolean;
   webSearchEnabled: boolean;
-  setTransientLlmDebug: React.Dispatch<React.SetStateAction<ChatLlmDebugRecord | null>>;
+  setTransientLlmDebug: React.Dispatch<
+    React.SetStateAction<ChatLlmDebugRecord | null>
+  >;
   threadId: string;
 }) {
   const queryClient = useQueryClient();
@@ -84,7 +80,6 @@ export function useChatSubmission({
 
     activeSubmissionIdRef.current += 1;
     activeSubmissionThreadIdRef.current = null;
-    setApprovalError(null);
     setData((current) => ({ ...current, llmDebug: null }));
     setOptimisticMessages([]);
     setTransientLlmDebug(null);
@@ -93,7 +88,6 @@ export function useChatSubmission({
   }, [
     activeSubmissionIdRef,
     clearStreamTimer,
-    setApprovalError,
     setData,
     setOptimisticMessages,
     setTransientLlmDebug,
@@ -105,35 +99,24 @@ export function useChatSubmission({
     Error,
     {
       nextChatMode: ChatMode;
-      nextConnectors: ReturnType<typeof parseConnectorSelectionFromFormData>;
-      nextLexicalEnabled: boolean;
+
       nextMessage: string;
       submissionId: number;
     }
   >({
-    mutationFn: async ({
-      nextChatMode,
-      nextConnectors,
-      nextLexicalEnabled,
-      nextMessage,
-      submissionId,
-    }) => {
-      const nextConnectorSelection =
-        nextChatMode === "general" ? undefined : serializeConnectorSelection(nextConnectors);
-      const nextThread = await (
-        threadId.length > 0
-          ? updateChatThread(threadId, {
-              message: "",
-              mode: nextChatMode,
-              connectors: nextConnectorSelection,
-              modelKey: selectedModelKey,
-            })
-          : createChatThread({
-              mode: nextChatMode,
-              connectors: nextConnectorSelection,
-              modelKey: selectedModelKey,
-            })
-      );
+    mutationFn: async ({ nextChatMode, nextMessage, submissionId }) => {
+      const nextThread = await (threadId.length > 0
+        ? updateChatThread(threadId, {
+            message: "",
+            mode: nextChatMode,
+
+            modelKey: selectedModelKey,
+          })
+        : createChatThread({
+            mode: nextChatMode,
+
+            modelKey: selectedModelKey,
+          }));
 
       const { optimisticAssistantMessage, optimisticUserMessage } =
         createOptimisticMessages(submissionId, nextMessage);
@@ -150,12 +133,11 @@ export function useChatSubmission({
           thread: nextThread.id,
           message: undefined,
           connectors: undefined,
-          lexical: nextLexicalEnabled ? "on" : undefined,
+          lexical: undefined,
         },
         replace: !threadId,
       });
 
-      const streamConnectorTypes = nextChatMode === "general" ? [] : nextConnectors;
       let streamedAnswer = "";
       let streamedToolCalls: ChatToolCallRecord[] = [];
       let streamedCitations = optimisticAssistantMessage.citations;
@@ -188,9 +170,6 @@ export function useChatSubmission({
           sessionId: nextThread.id,
           message: nextMessage,
           chatMode: nextChatMode,
-          connectorTypes: streamConnectorTypes,
-          searchLanguages: selectedSearchLanguages,
-          lexicalEnabled: nextLexicalEnabled,
           webSearchEnabled,
           modelKey: selectedModelKey,
           onEvent: (streamEvent) => {
@@ -252,9 +231,6 @@ export function useChatSubmission({
           sessionId: nextThread.id,
           message: nextMessage,
           chatMode: nextChatMode,
-          connectorTypes: streamConnectorTypes,
-          searchLanguages: selectedSearchLanguages,
-          lexicalEnabled: nextLexicalEnabled,
           webSearchEnabled,
           modelKey: selectedModelKey,
         });
@@ -276,7 +252,10 @@ export function useChatSubmission({
       }
 
       const { nextData, nextDetail, nextThread, submissionId } = result;
-      queryClient.setQueriesData({ queryKey: chatThreadDetailQueryKey(nextThread.id) }, nextDetail);
+      queryClient.setQueriesData(
+        { queryKey: chatThreadDetailQueryKey(nextThread.id) },
+        nextDetail,
+      );
 
       if (activeSubmissionIdRef.current !== submissionId) {
         return;
@@ -303,15 +282,13 @@ export function useChatSubmission({
       return;
     }
 
+    const nextChatMode: ChatMode = "general";
     const formData = new FormData(event.currentTarget);
     const nextMessage = String(formData.get("message") ?? "").trim();
     if (!nextMessage) {
       return;
     }
-    const nextChatMode = parseChatMode(String(formData.get("chatMode") ?? ""));
-    const nextConnectors = parseConnectorSelectionFromFormData(formData.getAll("connector"));
     setDraftMessage("");
-    setApprovalError(null);
     setTransientLlmDebug(null);
     clearStreamTimer();
 
@@ -328,8 +305,6 @@ export function useChatSubmission({
     try {
       await submitMutation.mutateAsync({
         nextChatMode,
-        nextConnectors,
-        nextLexicalEnabled: lexicalEnabled,
         nextMessage,
         submissionId,
       });

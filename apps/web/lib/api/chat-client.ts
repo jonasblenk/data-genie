@@ -7,7 +7,6 @@ import {
   mapChatThreadDetailRecord,
   mapChatThreadRecord,
   mapChatToolCallRecord,
-  parseChatThreadConnectorSelection,
 } from "./chat";
 import { apiFetch, getApiBaseUrl } from "./core";
 import type {
@@ -23,30 +22,23 @@ import type {
   ChatThreadDetailApiRecord,
   ChatToolCallApiRecord,
   ChatToolCallRecord,
-  ConnectorType,
 } from "./types";
 
 export async function getChatPreviewData({
   sessionId,
   message,
   chatMode,
-  connectorTypes,
-  searchLanguages,
-  lexicalEnabled,
   webSearchEnabled,
   modelKey,
 }: {
   sessionId?: string;
   message: string;
   chatMode: ChatMode;
-  // Retrieval scope stays connector-type based even after the plugin cutover.
-  connectorTypes: ConnectorType[];
-  searchLanguages: string[];
-  lexicalEnabled?: boolean;
   webSearchEnabled?: boolean;
   modelKey?: string | null;
 }) {
-  const requestStartedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const requestStartedAt =
+    typeof performance !== "undefined" ? performance.now() : Date.now();
   const apiBaseUrl = getApiBaseUrl();
   const normalizedMessage = message?.trim();
 
@@ -58,31 +50,6 @@ export async function getChatPreviewData({
       message: "",
       selectedModelKey: modelKey ?? null,
       chatMode,
-      connectorTypes,
-      noSourcesSelected: false,
-      answer: "",
-      answerMode: "idle",
-      generationProvider: null as string | null,
-      generationModel: null as string | null,
-      generationUsage: null as ChatGenerationUsageRecord | null,
-      generationError: null as string | null,
-      llmDebug: null as ChatLlmDebugRecord | null,
-      citations: [] as ChatCitationRecord[],
-      toolCalls: [] as ChatToolCallRecord[],
-      responseDurationSeconds: null as number | null,
-    };
-  }
-
-  if (chatMode === "grounded" && connectorTypes.length === 0) {
-    return {
-      apiBaseUrl,
-      apiOnline: true,
-      attempted: true,
-      message: normalizedMessage,
-      selectedModelKey: modelKey ?? null,
-      chatMode,
-      connectorTypes,
-      noSourcesSelected: true,
       answer: "",
       answerMode: "idle",
       generationProvider: null as string | null,
@@ -106,11 +73,7 @@ export async function getChatPreviewData({
       body: JSON.stringify({
         session_id: sessionId ?? null,
         message: normalizedMessage,
-        chat_mode: chatMode,
-        max_citations: 10,
-        connector_types: connectorTypes,
-        search_languages: searchLanguages,
-        lexical_enabled: lexicalEnabled ?? false,
+        chat_mode: "general",
         web_search_enabled: webSearchEnabled ?? false,
         model_key: modelKey ?? null,
       }),
@@ -144,8 +107,6 @@ export async function getChatPreviewData({
       selectedModelKey: payload.selected_model_key ?? modelKey ?? null,
       message: payload.message,
       chatMode,
-      connectorTypes,
-      noSourcesSelected: false,
       answer: payload.answer,
       answerMode: payload.answer_mode,
       generationProvider: payload.generation_provider,
@@ -157,7 +118,9 @@ export async function getChatPreviewData({
         payload.response_duration_seconds ??
         Math.max(
           0,
-          (typeof performance !== "undefined" ? performance.now() : Date.now()) - requestStartedAt,
+          (typeof performance !== "undefined"
+            ? performance.now()
+            : Date.now()) - requestStartedAt,
         ) / 1000,
       citations: payload.citations,
       toolCalls: (payload.tool_calls ?? []).map(mapChatToolCallRecord),
@@ -171,8 +134,6 @@ export async function getChatPreviewData({
       selectedModelKey: modelKey ?? null,
       message: normalizedMessage,
       chatMode,
-      connectorTypes,
-      noSourcesSelected: false,
       answer: "",
       answerMode: "offline",
       generationProvider: null as string | null,
@@ -191,9 +152,6 @@ export async function streamChatPreviewData({
   sessionId,
   message,
   chatMode,
-  connectorTypes,
-  searchLanguages,
-  lexicalEnabled,
   webSearchEnabled,
   modelKey,
   onEvent,
@@ -201,18 +159,16 @@ export async function streamChatPreviewData({
   sessionId?: string;
   message?: string;
   chatMode: ChatMode;
-  // Retrieval scope stays connector-type based even after the plugin cutover.
-  connectorTypes: ConnectorType[];
-  searchLanguages: string[];
-  lexicalEnabled?: boolean;
   webSearchEnabled?: boolean;
   modelKey?: string | null;
   onEvent: (event: ChatStreamEventRecord) => void;
 }) {
-  const requestStartedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const requestStartedAt =
+    typeof performance !== "undefined" ? performance.now() : Date.now();
   const apiBaseUrl = getApiBaseUrl();
   const normalizedMessage = message?.trim();
-  let finalPayload: Awaited<ReturnType<typeof getChatPreviewData>> | null = null;
+  let finalPayload: Awaited<ReturnType<typeof getChatPreviewData>> | null =
+    null;
 
   await fetchEventSource(`${apiBaseUrl}/api/chat/query-stream`, {
     method: "POST",
@@ -225,11 +181,7 @@ export async function streamChatPreviewData({
     body: JSON.stringify({
       session_id: sessionId ?? null,
       message: normalizedMessage,
-      chat_mode: chatMode,
-      max_citations: 10,
-      connector_types: connectorTypes,
-      search_languages: searchLanguages,
-      lexical_enabled: lexicalEnabled ?? false,
+      chat_mode: "general",
       web_search_enabled: webSearchEnabled ?? false,
       model_key: modelKey ?? null,
     }),
@@ -239,7 +191,8 @@ export async function streamChatPreviewData({
       }
     },
     onmessage(messageEvent) {
-      const eventName = (messageEvent.event || "message") as ChatStreamEventRecord["event"];
+      const eventName = (messageEvent.event ||
+        "message") as ChatStreamEventRecord["event"];
       const payload = messageEvent.data
         ? (JSON.parse(messageEvent.data) as Record<string, unknown>)
         : {};
@@ -250,36 +203,50 @@ export async function streamChatPreviewData({
           apiBaseUrl,
           apiOnline: true,
           attempted: true,
-          sessionId: typeof payload.session_id === "string" ? payload.session_id : sessionId ?? null,
+          sessionId:
+            typeof payload.session_id === "string"
+              ? payload.session_id
+              : (sessionId ?? null),
           selectedModelKey:
             typeof payload.selected_model_key === "string"
               ? payload.selected_model_key
-              : modelKey ?? null,
-          message: typeof payload.message === "string" ? payload.message : (normalizedMessage ?? ""),
+              : (modelKey ?? null),
+          message:
+            typeof payload.message === "string"
+              ? payload.message
+              : (normalizedMessage ?? ""),
           chatMode,
-          connectorTypes,
-          noSourcesSelected: false,
           answer: typeof payload.answer === "string" ? payload.answer : "",
           answerMode:
-            typeof payload.answer_mode === "string" ? payload.answer_mode : "grounded_summary",
+            typeof payload.answer_mode === "string"
+              ? payload.answer_mode
+              : "provider_general",
           generationProvider:
-            typeof payload.generation_provider === "string" ? payload.generation_provider : null,
+            typeof payload.generation_provider === "string"
+              ? payload.generation_provider
+              : null,
           generationModel:
-            typeof payload.generation_model === "string" ? payload.generation_model : null,
+            typeof payload.generation_model === "string"
+              ? payload.generation_model
+              : null,
           generationUsage:
-            payload.generation_usage && typeof payload.generation_usage === "object"
+            payload.generation_usage &&
+            typeof payload.generation_usage === "object"
               ? (payload.generation_usage as ChatGenerationUsageRecord)
               : null,
           generationError:
-            typeof payload.generation_error === "string" ? payload.generation_error : null,
+            typeof payload.generation_error === "string"
+              ? payload.generation_error
+              : null,
           llmDebug: mapChatLlmDebugRecord(payload.llm_debug),
           responseDurationSeconds:
             typeof payload.response_duration_seconds === "number"
               ? payload.response_duration_seconds
               : Math.max(
                   0,
-                  (typeof performance !== "undefined" ? performance.now() : Date.now()) -
-                    requestStartedAt,
+                  (typeof performance !== "undefined"
+                    ? performance.now()
+                    : Date.now()) - requestStartedAt,
                 ) / 1000,
           citations: Array.isArray(payload.citations)
             ? (payload.citations as ChatCitationRecord[])
@@ -294,7 +261,9 @@ export async function streamChatPreviewData({
 
       if (eventName === "run.failed") {
         throw new Error(
-          typeof payload.error === "string" ? payload.error : "Chat stream failed.",
+          typeof payload.error === "string"
+            ? payload.error
+            : "Chat stream failed.",
         );
       }
     },
@@ -310,7 +279,10 @@ export async function streamChatPreviewData({
   return finalPayload;
 }
 
-export async function listChatThreads(input?: { cursor?: string | null; limit?: number }) {
+export async function listChatThreads(input?: {
+  cursor?: string | null;
+  limit?: number;
+}) {
   const searchParams = new URLSearchParams();
   if (input?.cursor) {
     searchParams.set("cursor", input.cursor);
@@ -319,14 +291,19 @@ export async function listChatThreads(input?: { cursor?: string | null; limit?: 
     searchParams.set("limit", String(input.limit));
   }
 
-  const response = await apiFetch(`/api/chat/sessions${searchParams.size ? `?${searchParams.toString()}` : ""}`, {
-    cache: "no-store",
-  });
+  const response = await apiFetch(
+    `/api/chat/sessions${searchParams.size ? `?${searchParams.toString()}` : ""}`,
+    {
+      cache: "no-store",
+    },
+  );
   if (!response.ok) {
     throw new Error("Chat sessions are not available.");
   }
 
-  return mapChatThreadPageRecord((await response.json()) as ChatThreadPageApiRecord);
+  return mapChatThreadPageRecord(
+    (await response.json()) as ChatThreadPageApiRecord,
+  );
 }
 
 export async function createChatThread(input?: {
@@ -345,11 +322,7 @@ export async function createChatThread(input?: {
     body: JSON.stringify({
       pseudo_id: input?.pseudoId,
       message: input?.message ?? "",
-      chat_mode: input?.mode ?? "grounded",
-      connector_types: parseChatThreadConnectorSelection(
-        input?.connectors,
-        input?.mode ?? "grounded",
-      ),
+      chat_mode: "general",
       model_key: input?.modelKey ?? null,
     }),
   });
@@ -378,11 +351,7 @@ export async function updateChatThread(
     body: JSON.stringify({
       title: input.title,
       message: input.message,
-      chat_mode: input.mode,
-      connector_types:
-        input.mode === undefined
-          ? undefined
-          : parseChatThreadConnectorSelection(input.connectors, input.mode),
+      chat_mode: "general",
       model_key: input.modelKey,
     }),
   });
@@ -409,7 +378,9 @@ export async function getChatThreadDetail(threadId: string) {
   if (!response.ok) {
     throw new Error("Chat session detail is not available.");
   }
-  return mapChatThreadDetailRecord((await response.json()) as ChatThreadDetailApiRecord);
+  return mapChatThreadDetailRecord(
+    (await response.json()) as ChatThreadDetailApiRecord,
+  );
 }
 
 export async function getChatSettings() {

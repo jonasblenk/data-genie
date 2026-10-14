@@ -20,8 +20,6 @@ web_source_ranges = ["0.0.0.0/0"]
 # Defaults to development auth because this is the simplest startup path.
 auth_mode      = "development"
 
-# Continuous worker polling loop interval.
-worker_poll_interval_seconds = 15
 
 # Optional: map container env vars to existing Secret Manager secret IDs.
 # Create the secrets separately before deployment. This is mainly for bootstrap,

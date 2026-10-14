@@ -12,18 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as appIndexRouteImport } from './routes/(app)/index'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
-import { Route as appSearchRouteImport } from './routes/(app)/search'
 import { Route as appChatRouteImport } from './routes/(app)/chat'
 import { Route as appSettingsRouteRouteImport } from './routes/(app)/settings/route'
 import { Route as appAdminRouteRouteImport } from './routes/(app)/admin/route'
 import { Route as appAdminIndexRouteImport } from './routes/(app)/admin/index'
-import { Route as appSettingsIntegrationsRouteImport } from './routes/(app)/settings/integrations'
+import { Route as appSettingsPreferencesRouteImport } from './routes/(app)/settings/preferences'
 import { Route as appAdminUsersRouteImport } from './routes/(app)/admin/users'
-import { Route as appAdminSynchronizationRouteImport } from './routes/(app)/admin/synchronization'
 import { Route as appAdminProvidersRouteImport } from './routes/(app)/admin/providers'
-import { Route as appAdminEmbeddingsRouteImport } from './routes/(app)/admin/embeddings'
-import { Route as appAdminDocumentsRouteImport } from './routes/(app)/admin/documents'
-import { Route as appAdminConnectorsRouteImport } from './routes/(app)/admin/connectors'
 
 const appRouteRoute = appRouteRouteImport.update({
   id: '/(app)',
@@ -38,11 +33,6 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
-} as any)
-const appSearchRoute = appSearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => appRouteRoute,
 } as any)
 const appChatRoute = appChatRouteImport.update({
   id: '/chat',
@@ -64,9 +54,9 @@ const appAdminIndexRoute = appAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => appAdminRouteRoute,
 } as any)
-const appSettingsIntegrationsRoute = appSettingsIntegrationsRouteImport.update({
-  id: '/integrations',
-  path: '/integrations',
+const appSettingsPreferencesRoute = appSettingsPreferencesRouteImport.update({
+  id: '/preferences',
+  path: '/preferences',
   getParentRoute: () => appSettingsRouteRoute,
 } as any)
 const appAdminUsersRoute = appAdminUsersRouteImport.update({
@@ -74,29 +64,9 @@ const appAdminUsersRoute = appAdminUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => appAdminRouteRoute,
 } as any)
-const appAdminSynchronizationRoute = appAdminSynchronizationRouteImport.update({
-  id: '/synchronization',
-  path: '/synchronization',
-  getParentRoute: () => appAdminRouteRoute,
-} as any)
 const appAdminProvidersRoute = appAdminProvidersRouteImport.update({
   id: '/providers',
   path: '/providers',
-  getParentRoute: () => appAdminRouteRoute,
-} as any)
-const appAdminEmbeddingsRoute = appAdminEmbeddingsRouteImport.update({
-  id: '/embeddings',
-  path: '/embeddings',
-  getParentRoute: () => appAdminRouteRoute,
-} as any)
-const appAdminDocumentsRoute = appAdminDocumentsRouteImport.update({
-  id: '/documents',
-  path: '/documents',
-  getParentRoute: () => appAdminRouteRoute,
-} as any)
-const appAdminConnectorsRoute = appAdminConnectorsRouteImport.update({
-  id: '/connectors',
-  path: '/connectors',
   getParentRoute: () => appAdminRouteRoute,
 } as any)
 
@@ -104,31 +74,21 @@ export interface FileRoutesByFullPath {
   '/admin': typeof appAdminRouteRouteWithChildren
   '/settings': typeof appSettingsRouteRouteWithChildren
   '/chat': typeof appChatRoute
-  '/search': typeof appSearchRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/': typeof appIndexRoute
-  '/admin/connectors': typeof appAdminConnectorsRoute
-  '/admin/documents': typeof appAdminDocumentsRoute
-  '/admin/embeddings': typeof appAdminEmbeddingsRoute
   '/admin/providers': typeof appAdminProvidersRoute
-  '/admin/synchronization': typeof appAdminSynchronizationRoute
   '/admin/users': typeof appAdminUsersRoute
-  '/settings/integrations': typeof appSettingsIntegrationsRoute
+  '/settings/preferences': typeof appSettingsPreferencesRoute
   '/admin/': typeof appAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/settings': typeof appSettingsRouteRouteWithChildren
   '/chat': typeof appChatRoute
-  '/search': typeof appSearchRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/': typeof appIndexRoute
-  '/admin/connectors': typeof appAdminConnectorsRoute
-  '/admin/documents': typeof appAdminDocumentsRoute
-  '/admin/embeddings': typeof appAdminEmbeddingsRoute
   '/admin/providers': typeof appAdminProvidersRoute
-  '/admin/synchronization': typeof appAdminSynchronizationRoute
   '/admin/users': typeof appAdminUsersRoute
-  '/settings/integrations': typeof appSettingsIntegrationsRoute
+  '/settings/preferences': typeof appSettingsPreferencesRoute
   '/admin': typeof appAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -137,16 +97,11 @@ export interface FileRoutesById {
   '/(app)/admin': typeof appAdminRouteRouteWithChildren
   '/(app)/settings': typeof appSettingsRouteRouteWithChildren
   '/(app)/chat': typeof appChatRoute
-  '/(app)/search': typeof appSearchRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/(app)/': typeof appIndexRoute
-  '/(app)/admin/connectors': typeof appAdminConnectorsRoute
-  '/(app)/admin/documents': typeof appAdminDocumentsRoute
-  '/(app)/admin/embeddings': typeof appAdminEmbeddingsRoute
   '/(app)/admin/providers': typeof appAdminProvidersRoute
-  '/(app)/admin/synchronization': typeof appAdminSynchronizationRoute
   '/(app)/admin/users': typeof appAdminUsersRoute
-  '/(app)/settings/integrations': typeof appSettingsIntegrationsRoute
+  '/(app)/settings/preferences': typeof appSettingsPreferencesRoute
   '/(app)/admin/': typeof appAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -155,31 +110,21 @@ export interface FileRouteTypes {
     | '/admin'
     | '/settings'
     | '/chat'
-    | '/search'
     | '/auth/callback'
     | '/'
-    | '/admin/connectors'
-    | '/admin/documents'
-    | '/admin/embeddings'
     | '/admin/providers'
-    | '/admin/synchronization'
     | '/admin/users'
-    | '/settings/integrations'
+    | '/settings/preferences'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/settings'
     | '/chat'
-    | '/search'
     | '/auth/callback'
     | '/'
-    | '/admin/connectors'
-    | '/admin/documents'
-    | '/admin/embeddings'
     | '/admin/providers'
-    | '/admin/synchronization'
     | '/admin/users'
-    | '/settings/integrations'
+    | '/settings/preferences'
     | '/admin'
   id:
     | '__root__'
@@ -187,16 +132,11 @@ export interface FileRouteTypes {
     | '/(app)/admin'
     | '/(app)/settings'
     | '/(app)/chat'
-    | '/(app)/search'
     | '/auth/callback'
     | '/(app)/'
-    | '/(app)/admin/connectors'
-    | '/(app)/admin/documents'
-    | '/(app)/admin/embeddings'
     | '/(app)/admin/providers'
-    | '/(app)/admin/synchronization'
     | '/(app)/admin/users'
-    | '/(app)/settings/integrations'
+    | '/(app)/settings/preferences'
     | '/(app)/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -228,13 +168,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(app)/search': {
-      id: '/(app)/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof appSearchRouteImport
-      parentRoute: typeof appRouteRoute
-    }
     '/(app)/chat': {
       id: '/(app)/chat'
       path: '/chat'
@@ -263,11 +196,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAdminIndexRouteImport
       parentRoute: typeof appAdminRouteRoute
     }
-    '/(app)/settings/integrations': {
-      id: '/(app)/settings/integrations'
-      path: '/integrations'
-      fullPath: '/settings/integrations'
-      preLoaderRoute: typeof appSettingsIntegrationsRouteImport
+    '/(app)/settings/preferences': {
+      id: '/(app)/settings/preferences'
+      path: '/preferences'
+      fullPath: '/settings/preferences'
+      preLoaderRoute: typeof appSettingsPreferencesRouteImport
       parentRoute: typeof appSettingsRouteRoute
     }
     '/(app)/admin/users': {
@@ -277,13 +210,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAdminUsersRouteImport
       parentRoute: typeof appAdminRouteRoute
     }
-    '/(app)/admin/synchronization': {
-      id: '/(app)/admin/synchronization'
-      path: '/synchronization'
-      fullPath: '/admin/synchronization'
-      preLoaderRoute: typeof appAdminSynchronizationRouteImport
-      parentRoute: typeof appAdminRouteRoute
-    }
     '/(app)/admin/providers': {
       id: '/(app)/admin/providers'
       path: '/providers'
@@ -291,46 +217,17 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appAdminProvidersRouteImport
       parentRoute: typeof appAdminRouteRoute
     }
-    '/(app)/admin/embeddings': {
-      id: '/(app)/admin/embeddings'
-      path: '/embeddings'
-      fullPath: '/admin/embeddings'
-      preLoaderRoute: typeof appAdminEmbeddingsRouteImport
-      parentRoute: typeof appAdminRouteRoute
-    }
-    '/(app)/admin/documents': {
-      id: '/(app)/admin/documents'
-      path: '/documents'
-      fullPath: '/admin/documents'
-      preLoaderRoute: typeof appAdminDocumentsRouteImport
-      parentRoute: typeof appAdminRouteRoute
-    }
-    '/(app)/admin/connectors': {
-      id: '/(app)/admin/connectors'
-      path: '/connectors'
-      fullPath: '/admin/connectors'
-      preLoaderRoute: typeof appAdminConnectorsRouteImport
-      parentRoute: typeof appAdminRouteRoute
-    }
   }
 }
 
 interface appAdminRouteRouteChildren {
-  appAdminConnectorsRoute: typeof appAdminConnectorsRoute
-  appAdminDocumentsRoute: typeof appAdminDocumentsRoute
-  appAdminEmbeddingsRoute: typeof appAdminEmbeddingsRoute
   appAdminProvidersRoute: typeof appAdminProvidersRoute
-  appAdminSynchronizationRoute: typeof appAdminSynchronizationRoute
   appAdminUsersRoute: typeof appAdminUsersRoute
   appAdminIndexRoute: typeof appAdminIndexRoute
 }
 
 const appAdminRouteRouteChildren: appAdminRouteRouteChildren = {
-  appAdminConnectorsRoute: appAdminConnectorsRoute,
-  appAdminDocumentsRoute: appAdminDocumentsRoute,
-  appAdminEmbeddingsRoute: appAdminEmbeddingsRoute,
   appAdminProvidersRoute: appAdminProvidersRoute,
-  appAdminSynchronizationRoute: appAdminSynchronizationRoute,
   appAdminUsersRoute: appAdminUsersRoute,
   appAdminIndexRoute: appAdminIndexRoute,
 }
@@ -340,11 +237,11 @@ const appAdminRouteRouteWithChildren = appAdminRouteRoute._addFileChildren(
 )
 
 interface appSettingsRouteRouteChildren {
-  appSettingsIntegrationsRoute: typeof appSettingsIntegrationsRoute
+  appSettingsPreferencesRoute: typeof appSettingsPreferencesRoute
 }
 
 const appSettingsRouteRouteChildren: appSettingsRouteRouteChildren = {
-  appSettingsIntegrationsRoute: appSettingsIntegrationsRoute,
+  appSettingsPreferencesRoute: appSettingsPreferencesRoute,
 }
 
 const appSettingsRouteRouteWithChildren =
@@ -354,7 +251,6 @@ interface appRouteRouteChildren {
   appAdminRouteRoute: typeof appAdminRouteRouteWithChildren
   appSettingsRouteRoute: typeof appSettingsRouteRouteWithChildren
   appChatRoute: typeof appChatRoute
-  appSearchRoute: typeof appSearchRoute
   appIndexRoute: typeof appIndexRoute
 }
 
@@ -362,7 +258,6 @@ const appRouteRouteChildren: appRouteRouteChildren = {
   appAdminRouteRoute: appAdminRouteRouteWithChildren,
   appSettingsRouteRoute: appSettingsRouteRouteWithChildren,
   appChatRoute: appChatRoute,
-  appSearchRoute: appSearchRoute,
   appIndexRoute: appIndexRoute,
 }
 

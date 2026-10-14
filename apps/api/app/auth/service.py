@@ -14,8 +14,12 @@ from app.db.models import IdentityProvider, Principal, PrincipalType, User, User
 from app.db.session import get_db_session
 from app.auth.google_sso import refresh_google_authorization
 from app.auth.oidc import OidcTokenVerifier, OidcVerificationError, VerifiedOidcToken
-from app.auth.session_cookie import GoogleSsoSession, load_google_sso_session, stage_google_sso_session_cookie
-from data_genie_plugin_base import CurrentActor
+from app.auth.session_cookie import (
+    GoogleSsoSession,
+    load_google_sso_session,
+    stage_google_sso_session_cookie,
+)
+from app.auth.actor import CurrentActor
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,7 +35,9 @@ def build_provider_config(settings: Settings) -> dict[str, str | None]:
         "issuer_url": _resolve_sso_issuer_url(settings),
         "client_id": _resolve_sso_client_id(settings),
         "audience": _resolve_sso_audience(settings),
-        "hosted_domain": settings.google_sso_hosted_domain if settings.auth_mode == "google_sso" else None,
+        "hosted_domain": settings.google_sso_hosted_domain
+        if settings.auth_mode == "google_sso"
+        else None,
     }
 
 
@@ -376,7 +382,9 @@ def require_persisted_admin_actor(
     session: Session = Depends(get_db_session),
     actor: CurrentActor = Depends(require_current_actor),
 ) -> CurrentActor:
-    persisted_actor = _resolve_request_persisted_actor(request=request, session=session, actor=actor)
+    persisted_actor = _resolve_request_persisted_actor(
+        request=request, session=session, actor=actor
+    )
     if not persisted_actor.is_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -388,7 +396,9 @@ def require_persisted_admin_actor(
 def build_session_payload(request: Request, actor: CurrentActor | None) -> dict[str, object]:
     settings = get_settings()
     provider = build_provider_config(settings)
-    normalized_principal_ids = [] if actor is None else normalize_principal_ids(actor.email, actor.principal_ids)
+    normalized_principal_ids = (
+        [] if actor is None else normalize_principal_ids(actor.email, actor.principal_ids)
+    )
 
     return {
         "authenticated": actor is not None,
@@ -468,7 +478,9 @@ def normalize_principal_id(principal_id: str) -> str:
     return build_user_principal_id(normalized_id)
 
 
-def normalize_principal_ids(actor_email: str, principal_ids: list[str] | tuple[str, ...]) -> list[str]:
+def normalize_principal_ids(
+    actor_email: str, principal_ids: list[str] | tuple[str, ...]
+) -> list[str]:
     normalized_principal_ids: list[str] = []
     seen: set[str] = set()
 
@@ -501,7 +513,9 @@ def _build_principal_display_name(principal_id: str, actor: CurrentActor) -> str
     return principal_id.removeprefix("user:")
 
 
-def _resolve_user_display_name(*, current_display_name: str, requested_display_name: str, email: str) -> str:
+def _resolve_user_display_name(
+    *, current_display_name: str, requested_display_name: str, email: str
+) -> str:
     normalized_requested = requested_display_name.strip()
     if normalized_requested and normalized_requested.casefold() != email.strip().casefold():
         return normalized_requested

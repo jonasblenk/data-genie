@@ -11,12 +11,14 @@ export type SettingsNavigationItem = {
   icon: LucideIcon;
 };
 
-export function getSettingsNavigationItems(dict: Dictionary): SettingsNavigationItem[] {
+export function getSettingsNavigationItems(
+  dict: Dictionary,
+): SettingsNavigationItem[] {
   return [
     {
-      id: "integrations",
-      to: "/settings/integrations",
-      label: dict.settings.tabs.integrations,
+      id: "preferences",
+      to: "/settings/preferences",
+      label: dict.settings.tabs.preferences,
       icon: Cable,
     },
   ];

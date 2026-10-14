@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "start": "node server.mjs",
     "test:server": "node --test server.test.mjs",
-    "test:ui": "vitest run src",
+    "test:ui": "vitest run src lib/auth.test.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

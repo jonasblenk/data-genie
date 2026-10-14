@@ -24,9 +24,9 @@ It provisions one small Compute Engine VM and runs the app with Docker Compose:
 
 - `web`
 - `api`
-- `worker_http`
-- `worker_loop`
-- `postgres` with `pgvector`
+- `postgres` for accounts, chat history, model settings, and audit records
 - `caddy` as a simple reverse proxy on port `80`
 
 Images are expected to be built and pushed to the created Artifact Registry repository before apply or before the instance finishes bootstrapping.
+
+Sync worker services, scheduling, and source-document buckets have been removed from the configuration. Existing state is not changed until a reviewed Terraform plan is applied.

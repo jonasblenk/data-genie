@@ -2,13 +2,13 @@
   "common": {
     "metadata": {
       "title": "Data Genie",
-      "description": "Interner KI-Copilot für Unternehmenswissen und Arbeitsabläufe."
+      "description": "KI-Chat mit Modellauswahl und gespeicherten Unterhaltungen."
     },
     "sidebar": {
-      "subtitle": "Interner Copilot",
+      "subtitle": "KI-Assistent",
       "workspaceLabel": "Workspace",
       "workspaceName": "data-genie",
-      "workspaceHint": "Single-Tenant-Pilot",
+      "workspaceHint": "Dein Chat-Arbeitsbereich",
       "navigationLabel": "Navigation",
       "controlsLabel": "Einstellungen",
       "threadsLabel": "Threads",
@@ -21,8 +21,8 @@
       "devActorLabel": "Zugriffsstufe",
       "devActorAdminLabel": "Admin",
       "devActorMemberLabel": "Mitglied",
-      "devActorAdminHint": "Voller Zugriff auf Konnektoreinrichtung, Konfiguration und Sync-Steuerung.",
-      "devActorMemberHint": "Standardzugriff auf Suche und Chat ohne Konnektorverwaltung.",
+      "devActorAdminHint": "Verwalte Modelle, Einstellungen und Benutzer.",
+      "devActorMemberHint": "Chatte mit den verfügbaren Modellen.",
       "authenticatedSessionLabel": "Angemeldet",
       "threadActionsLabel": "Thread-Aktionen",
       "renameThreadLabel": "Thread umbenennen",
@@ -51,10 +51,7 @@
       "oidcAuthErrorPrefix": "Die vorherige Anmeldung wurde zurückgewiesen.",
       "oidcCallbackLoadingTitle": "Anmeldung wird abgeschlossen",
       "oidcCallbackLoadingBody": "Data Genie tauscht den Google-Autorisierungscode aus und stellt deine Sitzung wieder her.",
-      "oidcCallbackErrorTitle": "Anmeldung fehlgeschlagen",
-      "pluginAuthCallbackLoadingTitle": "Verbindung wird abgeschlossen",
-      "pluginAuthCallbackLoadingBody": "Data Genie tauscht den Autorisierungscode aus und verbindet {plugin}.",
-      "pluginAuthCallbackErrorTitle": "Verbindung fehlgeschlagen"
+      "oidcCallbackErrorTitle": "Anmeldung fehlgeschlagen"
     },
     "nav": {
       "home": "Start",
@@ -80,31 +77,8 @@
     "title": "Einstellungen",
     "description": "Verwalte deine persönlichen Einstellungen und verbundene Konten.",
     "tabs": {
-      "integrations": "Integrationen",
-      "appearance": "Erscheinungsbild"
-    },
-    "integrations": {
-      "title": "Integrationen",
-      "description": "Verbinde deine Konten für genehmigte Schreibaktionen.",
-      "emptyTitle": "Keine Integrationen verfügbar",
-      "emptyDescription": "Derzeit stellt kein Konnektor-Plugin Benutzerkonto-Verbindungen bereit.",
-      "workspaceStatus": "Workspace-Status",
-      "workspaceReady": "bereit",
-      "workspaceNotReady": "nicht bereit",
-      "userStatus": "Benutzerstatus",
-      "userConnected": "verbunden",
-      "notConnected": "nicht verbunden",
-      "revoked": "widerrufen",
-      "connectedAs": "Verbunden als",
-      "lastVerified": "Zuletzt verifiziert",
-      "connectPlugin": "{plugin} verbinden",
-      "reconnectPlugin": "{plugin} neu verbinden",
-      "reconnectRequired": "erneute Verbindung erforderlich",
-      "reconnectRequiredMessage": "Erneute Autorisierung erforderlich",
-      "revokedMessage": "Der Zugriff wurde widerrufen. Zum Wiederherstellen erneut verbinden.",
-      "disconnect": "Trennen",
-      "workspaceNotReadyButton": "Workspace-Konnektor nicht bereit",
-      "loadingConnections": "Integrationen werden geladen..."
+      "appearance": "Erscheinungsbild",
+      "preferences": "Einstellungen"
     },
     "appearance": {
       "title": "Erscheinungsbild",
@@ -123,45 +97,30 @@
     "mistral": "Mistral"
   },
   "connectorTypes": {
-    "jira": "Jira",
-    "google_drive": "Google Drive",
-    "sharepoint": "SharePoint"
-  },
-  "statuses": {
-    "pending": "ausstehend",
-    "active": "aktiv",
-    "error": "fehlerhaft",
-    "disabled": "deaktiviert",
-    "queued": "eingeplant",
-    "running": "läuft",
-    "stopping": "wird gestoppt",
-    "stale": "veraltet",
-    "succeeded": "erfolgreich",
-    "failed": "fehlgeschlagen",
-    "cancelled": "abgebrochen"
+    "web": "Web"
   },
   "home": {
-    "eyebrow": "Interner KI-Assistent",
-    "headlineLine1": "Firmenwissen.",
-    "headlineLine2": "Auf Abruf.",
-    "description": "Data Genie liefert quellengestützte Antworten aus Jira und Google Drive — in natürlicher Sprache gefragt, mit direktem Verweis auf das Originalmaterial.",
+    "eyebrow": "KI-Assistent",
+    "headlineLine1": "Deine nächste Idee.",
+    "headlineLine2": "Beginnt hier.",
+    "description": "Chatte mit deinen bevorzugten KI-Modellen, entwickle Ideen und behalte deine Unterhaltungen an einem Ort.",
     "ctaChat": "Chat öffnen",
     "ctaSearch": "Quellen durchsuchen",
     "features": {
       "chat": {
         "label": "In Alltagssprache fragen",
-        "description": "Beschreibe, was du verstehen möchtest. Antworten basieren auf echten Tickets, Dokumenten und Richtlinien."
+        "description": "Stelle Fragen, schreibe Texte und entwickle Ideen."
       },
       "search": {
-        "label": "Quellmaterial direkt prüfen",
-        "description": "Finde das originale Ticket, Dokument oder die Richtlinie — kein Tool-Wechsel nötig."
+        "label": "Modellauswahl",
+        "description": "Wähle aus den Modellen, die in den Einstellungen aktiviert sind."
       },
       "trust": {
-        "label": "Jede Antwort mit Beleg",
-        "description": "Fundierte Antworten verweisen auf ihre Quelle. Es werden nur Inhalte angezeigt, auf die du Zugriff hast."
+        "label": "Deine Unterhaltungen",
+        "description": "Melde dich an, um Chats zu speichern und fortzusetzen."
       }
     },
-    "trustNote": "Zugriff wird anhand der Quellberechtigungen geprüft. Du kannst keine Inhalte sehen, auf die du kein Recht hast."
+    "trustNote": "Melde dich an, um zu chatten."
   },
   "notFound": {
     "eyebrow": "Route nicht gefunden",
@@ -194,22 +153,9 @@
     "title": "Workspace-Integrationen und Runtime-Einstellungen verwalten",
     "tabs": {
       "status": "Status",
-      "connectors": "Konnektoren",
-      "sync": "Synchronisierung",
       "providers": "AI-Provider",
-      "embeddings": "Embeddings",
-      "users": "Nutzer",
-      "documents": "Dokumente"
+      "users": "Nutzer"
     },
-    "tabDescriptions": {
-      "status": "Prüfe zuerst den allgemeinen Admin-Zustand, Queue-Druck und die Service-Verfügbarkeit, bevor du in Konnektoren oder Runtime-Einstellungen gehst."
-    },
-    "apiDescription": "Servicestatus",
-    "apiConnected": "Verbunden",
-    "apiForbidden": "Eingeschränkt",
-    "apiFallback": "Offline",
-    "accessDeniedTitle": "Eingeschränkter Zugriff",
-    "accessDeniedBody": "Diese Ansicht ist mit deiner aktuellen Zugriffsstufe nicht verfügbar.",
     "adminOnlyTitle": "Admin-Zugriff erforderlich",
     "adminOnlyBody": "Du hast keinen Zugriff auf diesen Bereich.",
     "accessDeniedPage": {
@@ -236,91 +182,6 @@
           "description": "Antworten bleiben an Zitate, rollenbasierte Workspace-Regeln und bestehende Quellberechtigungen gebunden."
         }
       }
-    },
-    "metrics": {
-      "connectors": "Konfigurierte Konnektoren",
-      "jobs": "Eingeplante Sync-Jobs"
-    },
-    "operations": {
-      "badge": "Operations-Überblick",
-      "title": "Worker- und Backlog-Signale",
-      "description": "Prüfe, welche Konnektoren Eingriffe brauchen, wie stark sich Backlog aufbaut und ob die letzten Worker-Drain-Läufe Warnungen oder Fehler zeigen.",
-      "attentionTitle": "Konnektoren mit Handlungsbedarf",
-      "rollupTitle": "Gesamtbild",
-      "latestDrain": "Letzter Drain-Lauf",
-      "noDrain": "Kein aktueller Drain-Lauf",
-      "empty": "Derzeit erfordert kein Konnektor einen Eingriff.",
-      "latestRunLabel": "Letzter Lauf",
-      "attentionTiers": {
-        "critical": "Kritisch",
-        "warning": "Warnung",
-        "advisory": "Hinweis"
-      },
-      "backlogAgeValue": "{minutes} Min. Backlog-Alter",
-      "backlogBandValue": "Band={band}",
-      "latestJobValue": "letzter={status}",
-      "failureCountValue": "{count} aufeinanderfolgende Fehler",
-      "metrics": {
-        "totalConnectors": "Konnektoren gesamt",
-        "healthyConnectors": "Gesunde Konnektoren",
-        "unhealthyConnectors": "Mit Handlungsbedarf",
-        "backlogConnectors": "Mit Backlog",
-        "runningConnectors": "Aktiv laufend",
-        "failureConnectors": "Mit Fehlern",
-        "stalledConnectors": "Veraltete laufende Syncs",
-        "aclGapConnectors": "ACL-Lücken",
-        "scopeGapConnectors": "Scope-Lücken",
-        "failClosedRemovals": "Fail-closed-Entfernungen",
-        "warningDrains": "Warn-Drains",
-        "failedDrains": "Fehlgeschlagene Drains"
-      },
-      "actions": {
-        "drainNow": "Worker-Drain ausführen",
-        "drainInFlight": "Worker-Drain läuft..."
-      },
-      "reasons": {
-        "missing_credentials": "fehlende Zugangsdaten",
-        "connector_error": "Konnektorfehler",
-        "repeated_failures": "wiederholte Fehler",
-        "stale_running_job": "veralteter laufender Sync",
-        "stalled_backlog": "blockierter Backlog",
-        "aging_backlog": "alternder Backlog",
-        "queued_without_worker": "eingeplant ohne Worker",
-        "latest_run_failed": "letzter Lauf fehlgeschlagen",
-        "scope_gaps_detected": "Scope-Lücken erkannt",
-        "acl_gaps_detected": "ACL-Lücken erkannt",
-        "fail_closed_acl_removals": "Fail-closed-Entfernungen"
-      }
-    },
-    "liveDescription": "Aktueller Quellenstatus",
-    "liveTitle": "Konfigurierte Konnektoren",
-    "emptyState": "Es sind noch keine Konnektoren eingerichtet. Füge eine Quelle hinzu, um Inhalte für Suche und Chat zu indizieren.",
-    "tiles": {
-      "health": "Sync-Zustand",
-      "healthy": "gesund",
-      "attention": "Aufmerksamkeit nötig",
-      "credentials": "Zugangsdaten",
-      "credentialPresent": "vorhanden",
-      "credentialMissing": "fehlen",
-      "configKeys": "Config-Schlüssel",
-      "latestSync": "Letzter Sync",
-      "latestRun": "Letzter Lauf",
-      "neverRun": "Noch nicht ausgeführt",
-      "updated": "Aktualisiert",
-      "backlogLabel": "Rückstand",
-      "backlogJobCount": "{count} Jobs",
-      "backlogJobsInBacklog": "{count} Jobs im Rückstand",
-      "needsAttention": "Benötigt Aufmerksamkeit",
-      "scopeProjects": "Projekte",
-      "scopeFolders": "Ordner",
-      "syncing": "Synchronisiert…"
-    },
-    "filterTabs": {
-      "all": "Alle",
-      "healthy": "Gesund",
-      "attention": "Aufmerksamkeit",
-      "inactive": "Inaktiv",
-      "emptyCategory": "Keine Konnektoren in dieser Kategorie"
     },
     "actions": {
       "createConnector": "Konnektor anlegen",
@@ -383,115 +244,8 @@
         "actions": "Aktionen"
       }
     },
-    "tables": {
-      "connector": {
-        "name": "Name",
-        "type": "Typ",
-        "status": "Status",
-        "credentials": "Zugangsdaten",
-        "backlog": "Backlog",
-        "latestSync": "Letzter Sync",
-        "updated": "Aktualisiert",
-        "actions": "Aktionen",
-        "config": "Konfiguration"
-      },
-      "attention": {
-        "name": "Konnektor",
-        "status": "Status",
-        "reasons": "Gründe",
-        "summary": "Zusammenfassung"
-      },
-      "jobs": {
-        "connector": "Konnektor",
-        "status": "Status",
-        "updated": "Aktualisiert",
-        "documents": "Dokumente",
-        "chunks": "Chunks",
-        "riskSignals": "Risikosignale",
-        "duration": "Dauer"
-      },
-      "drains": {
-        "status": "Status",
-        "created": "Gestartet",
-        "runtime": "Laufzeit",
-        "claimedJobs": "Beanspruchte Jobs",
-        "connectors": "Konnektoren"
-      }
-    },
-    "createForm": {
-      "badge": "Konnektor anlegen",
-      "title": "Verwaltete Datenquelle hinzufügen",
-      "description": "Registriere einen Konnektor, speichere seinen Config-Vertrag und hinterlege optional einen Zugangsdatenwert oder eine env-Referenz, bevor die Ingestion eingeplant wird.",
-      "connectorType": "Konnektor-Typ",
-      "connectorName": "Konnektor-Name",
-      "connectorNamePlaceholder": "Platform Jira",
-      "configJson": "Config-JSON",
-      "configJsonPlaceholder": "{\"project_keys\":[\"PLAT\"]}",
-      "authKind": "Zugangsdaten-Typ",
-      "authKindPlaceholder": "oauth",
-      "credentialValue": "Zugangsdatenwert",
-      "credentialValuePlaceholder": "env:JIRA_TOKEN oder ein direkter Wert",
-      "noCredential": "Noch keine Zugangsdaten",
-      "submit": "Konnektor anlegen",
-      "submitAndConnect": "Konnektor anlegen und Jira verbinden",
-      "submitAndConnectBusy": "Erstellen und verbinden..."
-    },
-    "credentialAuthKinds": {
-      "oauth": "OAuth-Access-Token",
-      "oauth_refresh_token": "OAuth-Refresh-Token",
-      "service_account": "Service-Account-Schlüssel"
-    },
-    "connectorForms": {
-      "validationTitle": "Konnektordaten fehlen",
-      "jira": {
-        "baseUrl": "Jira-Basis-URL",
-        "baseUrlPlaceholder": "https://company.atlassian.net",
-        "projectKeys": "Projektschlüssel",
-        "projectKeysPlaceholder": "PLAT, OPS",
-        "helper": "Füge die Jira-Basis-URL und die zu indizierenden Projektschlüssel hinzu.",
-        "validationBody": "Jira-Konnektoren benötigen eine Basis-URL und mindestens einen Projektschlüssel."
-      }
-    },
-    "llm": {
-      "badge": "LLM-Konfiguration",
-      "title": "Lokales Chat-Modell konfigurieren",
-      "description": "Wähle Provider, Modell und API-Key für lokale Runs. Nach dem Speichern zeigt die UI nur die ersten fünf Zeichen des Keys.",
-      "provider": "Provider",
-      "model": "Modell",
-      "modelPlaceholder": "gpt-5-mini",
-      "apiKey": "API-Key",
-      "apiKeyPlaceholder": "API-Key des Providers einfügen",
-      "apiKeyKeepPlaceholder": "Leer lassen, um den aktuell gespeicherten Key zu behalten",
-      "apiKeyHelper": "Der vollständige Key wird serverseitig für lokale Nutzung gespeichert. Hier wird danach nur ein maskierter Präfix angezeigt.",
-      "save": "Modelleinstellungen speichern",
-      "currentTitle": "Aktuelles lokales Modell",
-      "currentProvider": "Provider",
-      "currentModel": "Modell",
-      "currentApiKey": "API-Key",
-      "currentSource": "Quelle",
-      "currentStatus": "Runtime-Status",
-      "currentUpdated": "Aktualisiert",
-      "notConfigured": "Nicht konfiguriert",
-      "sourceDatabase": "In lokaler UI gespeichert",
-      "sourceEnvironment": "Verwendet Umgebungsvariablen",
-      "sourceDefaults": "Verwendet Standardwerte",
-      "statusReady": "Für die aktuelle Runtime bereit",
-      "statusSavedForLater": "Gespeichert, aber dieser Provider ist in der aktuellen Chat-Runtime nicht verfuegbar",
-      "supportedHint": "Dieser Provider kann im aktuellen providerbasierten Chat-Preview-Pfad verwendet werden.",
-      "unsupportedHint": "Die Einstellung ist fuer das lokale Setup gespeichert, aber der aktuelle providerbasierte Chat-Preview-Pfad fuehrt diesen Provider noch nicht aus.",
-      "availableSearchLanguages": "Waehlbare Suchsprachen",
-      "defaultSearchLanguages": "Standard-Suchsprachen",
-      "searchLanguagesHelper": "Diese Sprachen stehen im fundierten Chat und in der Suche zur Verfuegung. Nutzer koennen daraus waehlen und der Browser speichert die Auswahl lokal.",
-      "searchLanguagesDefaultHelper": "Diese Standards werden verwendet, wenn im Browser noch keine gespeicherte Suchsprachenauswahl vorhanden ist.",
-      "searchLanguagesAll": "Alle waehlbaren Sprachen",
-      "searchLanguagesNone": "Keine Sprachen ausgewaehlt"
-    },
     "aiAdmin": {
       "providersTitle": "KI-Provider",
-      "embeddingsTitle": "Embeddings",
-      "embeddingsDescription": "Konfiguriere Embedding-Runtime-Einstellungen getrennt von Chat-Providern, damit Retrieval leicht nachvollziehbar bleibt.",
-      "embeddingSettingsTitle": "Embedding-Einstellungen",
-      "embeddingSettingsDescription": "Waehle Provider, Modell und Secret-Quelle fuer Embeddings, die in Retrieval-Abläufen verwendet werden.",
       "providerLabel": "Provider",
       "enabledLabel": "Aktiv",
       "enabled": "Aktiv",
@@ -583,137 +337,15 @@
       "secretConfigured": "Konfiguriert",
       "secretMissing": "Fehlt",
       "configurationSource": "Konfigurationsquelle",
-      "currentEmbeddingModel": "Aktuelles Modell",
       "sourceDatabase": "In lokaler UI gespeichert",
       "sourceEnvironment": "Verwendet Umgebungsvariablen",
       "sourceDefaults": "Verwendet Standardwerte",
       "modelId": "Modell-ID",
       "timeoutSeconds": "Timeout in Sekunden",
-      "embeddingDisabled": "Deaktiviert",
-      "embeddingsDisabledHint": "Embeddings sind deaktiviert. Retrieval verwendet erst wieder eine providerbasierte Embedding-Runtime, wenn du eine aktivierst.",
-      "embeddingsEnabledHint": "Diese Einstellungen steuern nur Retrieval-Embeddings und aendern nicht die Chat-Provider-Registry.",
-      "saveEmbeddings": "Embeddings speichern",
       "providerNotYetActive": "Noch nicht aktiv",
       "providerModelsConfigured": "{count} Modelle konfiguriert",
-      "providerUserSelectable": "{count} wählbar"
-    },
-    "editForm": {
-      "title": "Konnektor-Einstellungen aktualisieren",
-      "description": "Passe den Konnektor-Namen an, aktualisiere die quellspezifischen Felder und rotiere den Zugangsdatenwert oder die env-Referenz, wenn sich der Quellzugriff ändert.",
-      "save": "Änderungen speichern"
-    },
-    "credentialMeta": {
-      "title": "Zugangsdaten-Metadaten",
-      "empty": "Für diesen Konnektor sind noch keine Zugangsdaten-Metadaten gespeichert.",
-      "authKind": "Authentifizierungsart",
-      "credentialValue": "Zugangsdatenwert",
-      "storedInDatabase": "in der Datenbank gespeichert",
-      "oauthManaged": "Wird per OAuth verwaltet",
-      "oauthEditHint": "Dieser Konnektor wird über den Jira-OAuth-Flow verwaltet. Verbinde ihn erneut, statt das gespeicherte Token manuell zu bearbeiten.",
-      "addedAt": "Hinterlegt",
-      "rotatedAt": "Rotiert",
-      "neverRotated": "Noch nicht rotiert"
-    },
-    "healthMeta": {
-      "title": "Sync-Zustand",
-      "queueDepth": "Backlog-Tiefe",
-      "queuedJobs": "Eingeplante Jobs",
-      "runningJobs": "Laufende Jobs",
-      "oldestBacklog": "Ältester Backlog-Job",
-      "consecutiveFailures": "Fehler-Serie",
-      "cursor": "Persistierter Cursor",
-      "sourceCursor": "Quell-Cursor-Status",
-      "cursorStrategy": "Letzte Cursor-Strategie",
-      "failClosedRemovals": "Letzte Fail-closed-Entfernungen",
-      "outOfScopeChanges": "Letzte Out-of-Scope-Änderungen",
-      "ambiguousScopeChanges": "Letzte mehrdeutige Scope-Änderungen",
-      "ambiguousAclChanges": "Letzte mehrdeutige ACL-Änderungen",
-      "hiddenAclChanges": "Letzte versteckte ACL-Entfernungen",
-      "lastSuccess": "Letzter Erfolg",
-      "lastFailure": "Letzter Fehler",
-      "lastCompleted": "Letzter abgeschlossener Status",
-      "neverSucceeded": "Noch kein erfolgreicher Sync",
-      "neverFailed": "Noch kein fehlgeschlagener Sync",
-      "noCursor": "Noch kein Cursor gespeichert",
-      "noSourceCursor": "Noch kein Quell-Cursor gespeichert",
-      "noBacklog": "Keine eingeplanten oder laufenden Jobs",
-      "none": "Keine"
-    },
-    "history": {
-      "title": "Letzte Sync-Jobs",
-      "empty": "Für diesen Konnektor wurden noch keine Sync-Jobs eingeplant.",
-      "stop": "Stoppen",
-      "stopping": "Wird gestoppt...",
-      "filters": {
-        "all": "Alle",
-        "succeeded": "Erfolgreich",
-        "failed": "Fehlgeschlagen",
-        "running": "Laufend"
-      },
-      "documents": "Dokumente",
-      "chunks": "Chunks",
-      "removed": "Entfernt",
-      "outOfScope": "Out of Scope",
-      "ambiguousScope": "Mehrdeutiger Scope",
-      "ambiguousAcl": "Mehrdeutige ACL",
-      "hiddenAcl": "Versteckte ACL",
-      "cursor": "Cursor",
-      "sourceCursor": "Quell-Cursor",
-      "error": "Fehler"
-    },
-    "workerDrains": {
-      "title": "Letzte Verarbeitungsläufe",
-      "empty": "Es wurden noch keine Verarbeitungsläufe aufgezeichnet.",
-      "processedRuns": "Verarbeitete Läufe",
-      "failedRuns": "Fehlgeschlagene Läufe",
-      "documents": "Dokumente",
-      "chunks": "Chunks",
-      "connectors": "Konnektoren",
-      "lastJob": "Letzter Job",
-      "claimedJobs": "Beanspruchte Jobs",
-      "runtime": "Laufzeit",
-      "requestId": "Request-ID",
-      "window": "Lauffenster",
-      "error": "Fehler",
-      "durationValue": "{seconds}s",
-      "idlePollsValue": "{count} Leerlauf-Polls",
-      "limitReached": "Lauflimit erreicht",
-      "limitNotReached": "Lauflimit nicht erreicht",
-      "warning": "mit Fehlern abgeschlossen",
-      "failed": "fehlgeschlagen",
-      "completed": "abgeschlossen",
-      "claimedJobsCount": "{count} Jobs",
-      "docsCount": "{count} Docs",
-      "timings": {
-        "fetch": "Abruf",
-        "embed": "Einbettung",
-        "write": "Schreiben",
-        "bottleneck": "Engpass",
-        "idlePolls": "Leerlauf-Polls",
-        "error": "Fehler",
-        "connectorTypes": "Konnektor-Typen"
-      }
-    },
-    "status": {
-      "refresh": "Aktualisieren",
-      "updatedAt": "Aktualisiert um {time}",
-      "healthyConnectors": "Gesunde Konnektoren",
-      "needsAttentionHeader": "Handlungsbedarf",
-      "allHealthy": "Alle Systeme gesund — keine Probleme erkannt",
-      "attention": {
-        "unhealthyLabel": "fehlerhafter Konnektor",
-        "unhealthyLabelPlural": "fehlerhafte Konnektoren",
-        "unhealthyDescription": "Synchronisierungsstatus und letzte Fehler prüfen",
-        "missingCredentialLabel": "Konnektor ohne Zugangsdaten",
-        "missingCredentialLabelPlural": "Konnektoren ohne Zugangsdaten",
-        "missingCredentialDescription": "Authentifizierung muss eingerichtet werden",
-        "consecutiveFailureLabel": "Konnektor mit aufeinanderfolgenden Fehlern",
-        "consecutiveFailureLabelPlural": "Konnektoren mit aufeinanderfolgenden Fehlern",
-        "consecutiveFailureDescription": "Sync-Jobs schlagen wiederholt fehl — Logs prüfen",
-        "syncBacklogLabel": "Konnektor mit Sync-Rückstand",
-        "syncBacklogLabelPlural": "Konnektoren mit Sync-Rückstand",
-        "syncBacklogDescription": "Jobs stauen sich auf — Drain in Betracht ziehen"
-      }
+      "providerUserSelectable": "{count} wählbar",
+      "saveSettings": "Einstellungen speichern"
     },
     "flash": {
       "createdTitle": "Konnektor angelegt",
@@ -771,60 +403,10 @@
       "userDeletingLabel": "Nutzer wird gelöscht...",
       "userDeleteErrorTitle": "Nutzer konnte nicht gelöscht werden",
       "userDeleteErrorBody": "Der Nutzer konnte gerade nicht gelöscht werden. Prüfe die Service-Verbindung und versuche es erneut."
-    }
-  },
-  "searchPage": {
-    "badge": "Suche",
-    "title": "Suche",
-    "description": "Durchsuche Firmendaten und -dokumente.",
-    "form": {
-      "queryLabel": "Suchanfrage",
-      "queryPlaceholder": "Suche nach Onboarding-Dokumenten, Projekt-Updates oder Support-Hinweisen ...",
-      "connectorLabel": "Quellenbereich",
-      "connectorAll": "Alle Quellen",
-      "connectorNone": "Keine Quellen",
-      "searchLanguageLabel": "Suchsprachen",
-      "searchLanguageAll": "Alle Suchsprachen",
-      "searchLanguageNone": "Keine Suchsprachen",
-      "lexicalLabel": "Lexikalische Suche",
-      "lexicalHint": "Verbessert die Suchergebnisse auf Kosten längerer Antwortzeiten.",
-      "submit": "Suchen"
     },
-    "apiDescription": "Servicestatus",
-    "apiConnected": "Verbunden",
-    "apiFallback": "Offline",
-    "resultsTitle": "Ergebnisse",
-    "resultsCountLabel": "Treffer",
-    "loading": {
-      "body": "Firmeninhalte werden durchsucht...",
-      "searchButton": "Suche läuft...",
-      "moreButton": "Mehr wird geladen..."
-    },
-    "helperTitle": "So funktioniert die Suche",
-    "helperBody": "Ergebnisse werden nach deinem Zugriffsbereich gefiltert und enthalten Zitatdetails für die weitere Prüfung.",
-    "startStateTitle": "Firmeninhalte durchsuchen",
-    "startStateBody": "Gib eine Suchanfrage ein, um Firmeninhalte zu durchsuchen.",
-    "offlineTitle": "Suche nicht verfügbar",
-    "offlineBody": "Die Suche ist derzeit nicht verfügbar, weil die Service-Verbindung nicht erreicht werden konnte. Stelle die Backend-Verbindung wieder her, um Live-Ergebnisse zu sehen.",
-    "loadMore": "Mehr laden",
-    "noSourcesTitle": "Keine Quellen ausgewählt",
-    "noSourcesBody": "Wähle mindestens eine Quelle aus, bevor du eine Suche ausführst. Über die Sonderoptionen oben im Quellenfilter kannst du zwischen allen und keinen Quellen wechseln.",
-    "emptyTitle": "Keine Treffer",
-    "emptyBody": "Für diese Suchanfrage wurden keine zugänglichen Chunks gefunden. Versuche eine breitere Anfrage oder ändere den Quellenbereich.",
-    "metrics": {
-      "results": "Passende Chunks",
-      "scope": "Aktiver Bereich",
-      "lexical": "Lexikalische Suche"
-    },
-    "lexicalOn": "An",
-    "lexicalOff": "Aus",
-    "resultMeta": {
-      "score": "Score",
-      "source": "Quelle",
-      "path": "Pfad",
-      "documentId": "Dokument",
-      "chunkId": "Chunk"
-    }
+    "chatApiOnline": "Verbunden",
+    "chatApiOffline": "Nicht erreichbar",
+    "accessDeniedBody": "Diese Ansicht ist mit deiner aktuellen Zugriffsstufe nicht verfügbar."
   },
   "chatPage": {
     "title": "Fragen mit belegten Antworten stellen",
@@ -850,7 +432,8 @@
       "settingsOpenLabel": "Einstellungen schließen",
       "closeSettingsAriaLabel": "Chat-Einstellungen schließen",
       "submit": "Data Genie fragen",
-      "submitAriaLabel": "Fundierte Chat-Abfrage senden"
+      "submitAriaLabel": "Fundierte Chat-Abfrage senden",
+      "modelLabel": "Modell"
     },
     "lexicalOn": "An",
     "lexicalOff": "Aus",
@@ -872,7 +455,7 @@
     "helperTitle": "So werden Antworten belegt",
     "helperBody": "Antworten werden aus passenden Quellinhalten zusammengesetzt und mit Zitaten zurückgegeben, damit ihre Herkunft nachvollziehbar bleibt.",
     "startStateTitle": "Mit einer Frage beginnen",
-    "startStateBody": "Frage nach Informationen aus Firmendaten. Wenn Zitate verfügbar sind, verlinkt jede Antwort zur zugrunde liegenden Quelle.",
+    "startStateBody": "Wähle ein Modell, aktiviere bei Bedarf die Websuche und sende eine Nachricht.",
     "offlineTitle": "Chat nicht verfügbar",
     "offlineBody": "Der Chat ist derzeit nicht verfügbar, weil die Service-Verbindung nicht erreicht werden konnte. Stelle die Backend-Verbindung wieder her, um fortzufahren.",
     "noSourcesTitle": "Keine Quellen ausgewählt",
@@ -891,51 +474,6 @@
     },
     "toolCallFallbackTitle": "Konnektor-Tool-Aufruf",
     "waitingForAnswer": "Warte auf eine Antwort...",
-    "approvalPreview": {
-      "title": "Konnektor-Update prüfen",
-      "description": "Prüfe und genehmige das folgende Konnektor-Update.",
-      "pendingLabel": "Wartet auf Freigabe",
-      "approvedLabel": "Freigegeben",
-      "executedLabel": "Ausgeführt",
-      "actionLabel": "Geplante Aktion",
-      "targetLabel": "Ziel",
-      "summaryLabel": "Genaue Änderung",
-      "connectorLabel": "Konnektor",
-      "actionValue": "Konnektor-Schreibaktion",
-      "commentActionValue": "Kommentar hinzufügen",
-      "transitionActionValue": "Issue verschieben",
-      "assignActionValue": "Issue zuweisen",
-      "editFieldsActionValue": "Felder bearbeiten",
-      "multiActionValue": "Issue aktualisieren",
-      "commentPreviewLabel": "Kommentar, der gesendet wird",
-      "transitionPreviewLabel": "Zielstatus",
-      "assignPreviewLabel": "Zugewiesen an",
-      "editFieldsPreviewLabel": "Zu aktualisierende Felder",
-      "updatePreviewLabel": "Geplante Änderungen",
-      "unassignedValue": "Nicht zugewiesen",
-      "summaryValue": "Prüfe diese Konnektor-Schreibanfrage vor der Ausführung: {message}",
-      "connectLabel": "Konnektor verbinden",
-      "reconnectLabel": "Konnektor neu verbinden",
-      "createLabel": "Freigabe erstellen",
-      "approveActionLabel": "Freigeben",
-      "approveAndExecuteActionLabel": "Freigeben und ausführen",
-      "rejectActionLabel": "Ablehnen",
-      "executeActionLabel": "Ausführen",
-      "busyLabel": "Läuft...",
-      "createError": "Die Freigabeanfrage konnte gerade nicht erstellt werden.",
-      "connectError": "Der Konnektor konnte gerade nicht verbunden werden.",
-      "actionError": "Die Freigabeaktion konnte gerade nicht abgeschlossen werden.",
-      "rejectReason": "Aus dem Inline-Chat heraus abgelehnt.",
-      "executedValue": "Konnektor-Aktion ausgeführt. Ergebnis: {url}",
-      "executedWithoutUrl": "Konnektor-Aktion ausgeführt.",
-      "failedLabel": "Ausführung fehlgeschlagen",
-      "rejectedLabel": "Freigabe abgelehnt",
-      "noConnector": "Kein Konnektor verfügbar",
-      "connectRequired": "Konnektor verbinden",
-      "reconnectRequired": "Konnektor neu verbinden",
-      "notCreated": "Nicht erstellt",
-      "unknownTarget": "Konnektor-Ziel"
-    },
     "citationMeta": {
       "score": "Score",
       "source": "Quelle",
@@ -995,24 +533,5 @@
       "tabTools": "Tools",
       "tabTimings": "Zeiten"
     }
-  },
-  "approvalsPage": {
-    "badge": "Freigabeverlauf",
-    "title": "Freigaben prüfen, aber nicht als Hauptfluss",
-    "description": "Die Freigabe sollte inline im Chat erfolgen, wenn eine Jira-Schreibaktion vorgeschlagen wird. Diese Ansicht dient nur der sekundären Historie und Audit-Sichtbarkeit.",
-    "primaryFlowTitle": "Primärer Freigabefluss",
-    "primaryFlowDescription": "Der nutzerseitige Bestätigungsschritt gehört in den Chat.",
-    "primaryFlowBody": "Ein separater Freigabe-Bereich sollte nicht der Hauptweg für Jira-Aktionen sein. Das eigentliche Erlebnis sollte im Chat-Thread bleiben, in dem die Anfrage gestellt wurde.",
-    "primaryFlowSteps": [
-      "Die Nutzerin oder der Nutzer bittet den Chat um ein Jira-Update.",
-      "Der Chat zeigt die exakte geplante Aktion, das Ziel-Issue und die angeforderten Änderungen.",
-      "Die Freigabe erfolgt über eine Inline-Karte oder ein Modal im Chat.",
-      "Die Aktion wird genau einmal ausgeführt und das Ergebnis im Chat angezeigt."
-    ],
-    "empty": "Es wurden noch keine Freigabeanfragen erstellt.",
-    "requestedPayload": "Angeforderte Nutzlast",
-    "resultPayload": "Ausführungsergebnis",
-    "historyHint": "Diese Seite sollte für Audit-Verlauf, verlassene ausstehende Einträge oder eine sekundäre Operator-Sicht reserviert bleiben.",
-    "flashError": "Freigabeanfrage fehlgeschlagen."
   }
 }

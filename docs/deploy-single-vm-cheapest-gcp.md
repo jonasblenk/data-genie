@@ -11,8 +11,6 @@ That stack provisions:
 - a Docker Compose runtime with:
   - `web`
   - `api`
-  - `worker_http`
-  - `worker_loop`
   - `postgres` with `pgvector`
   - `caddy` on port `80`
 
@@ -28,7 +26,7 @@ Before you run Terraform, make sure you have:
 - Docker installed locally
 - permission to enable APIs, create IAM resources, and create Artifact Registry repositories
 
-If you plan to use Secret Manager mappings, create those secrets first as well. In the current runtime model, these mappings are mainly for bootstrap, auth, and infra env vars. LLM providers, embeddings, and connector runtime values are stored in the database by default unless you explicitly save an `env:VAR_NAME` reference in admin settings or connector config.
+If you plan to use Secret Manager mappings, create those secrets first as well. In the current runtime model, these mappings are mainly for bootstrap, auth, and infra env vars. LLM providers and model options are stored in the database. Provider keys can use an `env:VAR_NAME` reference configured in admin settings.
 
 ## Configure GCP access
 
@@ -88,7 +86,6 @@ The images it pulls are:
 
 - `data-genie-web`
 - `data-genie-api`
-- `data-genie-worker`
 
 Build and push each image to the registry using the same tag you set in Terraform.
 
@@ -103,11 +100,9 @@ gcloud auth configure-docker ${REGION}-docker.pkg.dev
 
 docker build -f apps/web/Dockerfile -t ${REGION}-docker.pkg.dev/${PROJECT_ID}/data-genie-single/data-genie-web:${TAG} .
 docker build -f apps/api/Dockerfile -t ${REGION}-docker.pkg.dev/${PROJECT_ID}/data-genie-single/data-genie-api:${TAG} .
-docker build -f apps/worker/Dockerfile -t ${REGION}-docker.pkg.dev/${PROJECT_ID}/data-genie-single/data-genie-worker:${TAG} .
 
 docker push ${REGION}-docker.pkg.dev/${PROJECT_ID}/data-genie-single/data-genie-web:${TAG}
 docker push ${REGION}-docker.pkg.dev/${PROJECT_ID}/data-genie-single/data-genie-api:${TAG}
-docker push ${REGION}-docker.pkg.dev/${PROJECT_ID}/data-genie-single/data-genie-worker:${TAG}
 ```
 
 If you already use a build pipeline, just make sure it publishes those three images with the tag Terraform is configured to deploy.
@@ -172,15 +167,13 @@ gcloud secrets versions access latest --secret=SECRET_ID
 The value is then injected into all of these services:
 
 - `api`
-- `worker_http`
-- `worker_loop`
 - `web`
 
 Important:
 
 - the secrets must already exist in Secret Manager
 - the VM service account needs `roles/secretmanager.secretAccessor`
-- by default, do not treat provider API keys, embedding settings, or connector credentials as required env vars; add them here only when the database stores an explicit `env:VAR_NAME` reference for that field
+- by default, do not treat provider API keys as required env vars; add them here only when the database stores an explicit `env:VAR_NAME` reference for that field
 
 ## Networking and access
 

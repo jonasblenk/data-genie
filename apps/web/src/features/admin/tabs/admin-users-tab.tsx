@@ -8,12 +8,18 @@ import type { AdminUserRecord, AdminUserRole } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { useAdminPageContext } from "../admin-context";
-import { formatDateTime } from "../utils/admin-jobs";
+import { formatDateTime } from "../utils/date-time";
 import { formatIdentityProvider } from "../utils/admin-format";
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
 
-function UserAvatar({ name, imageUrl }: { name: string; imageUrl?: string | null }) {
+function UserAvatar({
+  name,
+  imageUrl,
+}: {
+  name: string;
+  imageUrl?: string | null;
+}) {
   const initials = name
     .split(" ")
     .slice(0, 2)
@@ -21,7 +27,8 @@ function UserAvatar({ name, imageUrl }: { name: string; imageUrl?: string | null
     .join("");
 
   // Deterministic color from name
-  const hue = (name.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) * 37) % 360;
+  const hue =
+    (name.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) * 37) % 360;
 
   if (imageUrl) {
     return (
@@ -65,7 +72,10 @@ function RoleChangeButton({
   const [pendingRole, setPendingRole] = useState<AdminUserRole | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [panelStyle, setPanelStyle] = useState<{ top: number; left: number } | null>(null);
+  const [panelStyle, setPanelStyle] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
 
   function handleClose() {
     setOpen(false);
@@ -100,7 +110,10 @@ function RoleChangeButton({
       <button
         type="button"
         disabled={disabled}
-        onClick={() => { setOpen((v) => !v); setPendingRole(null); }}
+        onClick={() => {
+          setOpen((v) => !v);
+          setPendingRole(null);
+        }}
         className={cn(
           "flex items-center gap-1.5 rounded-full py-0.5 pl-2 pr-1.5 text-[11px] font-semibold transition-colors",
           "hover:opacity-80",
@@ -112,21 +125,34 @@ function RoleChangeButton({
         aria-haspopup="true"
         aria-expanded={open}
       >
-        {user.role === "admin" ? <Shield className="h-2.5 w-2.5" /> : <User className="h-2.5 w-2.5" />}
+        {user.role === "admin" ? (
+          <Shield className="h-2.5 w-2.5" />
+        ) : (
+          <User className="h-2.5 w-2.5" />
+        )}
         {user.role}
         <ChevronDown className="h-3 w-3 opacity-60" />
       </button>
 
       {open && (
         <>
-          <div className="fixed inset-0 z-90" onClick={handleClose} aria-hidden="true" />
+          <div
+            className="fixed inset-0 z-90"
+            onClick={handleClose}
+            aria-hidden="true"
+          />
           {createPortal(
             <div
               ref={panelRef}
               className="min-w-44 origin-top-left rounded-xl border border-border bg-card p-1 shadow-lg"
               style={
                 panelStyle
-                  ? { position: "fixed", top: panelStyle.top, left: panelStyle.left, zIndex: 100 }
+                  ? {
+                      position: "fixed",
+                      top: panelStyle.top,
+                      left: panelStyle.left,
+                      zIndex: 100,
+                    }
                   : { position: "fixed", visibility: "hidden" }
               }
             >
@@ -139,17 +165,31 @@ function RoleChangeButton({
                   type="button"
                   className={cn(
                     "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-muted",
-                    (pendingRole === role || (pendingRole === null && user.role === role)) && "font-semibold text-foreground",
+                    (pendingRole === role ||
+                      (pendingRole === null && user.role === role)) &&
+                      "font-semibold text-foreground",
                     pendingRole === role && "bg-muted",
                   )}
                   onClick={() => {
                     if (user.role !== role) setPendingRole(role);
                   }}
                 >
-                  {role === "admin" ? <Shield className="h-3.5 w-3.5 text-primary" /> : <User className="h-3.5 w-3.5 text-muted-foreground" />}
+                  {role === "admin" ? (
+                    <Shield className="h-3.5 w-3.5 text-primary" />
+                  ) : (
+                    <User className="h-3.5 w-3.5 text-muted-foreground" />
+                  )}
                   <span className="capitalize">{role}</span>
-                  {user.role === role && pendingRole === null && <span className="ml-auto text-[10px] text-muted-foreground">Current</span>}
-                  {pendingRole === role && <span className="ml-auto text-[10px] text-primary">Selected</span>}
+                  {user.role === role && pendingRole === null && (
+                    <span className="ml-auto text-[10px] text-muted-foreground">
+                      Current
+                    </span>
+                  )}
+                  {pendingRole === role && (
+                    <span className="ml-auto text-[10px] text-primary">
+                      Selected
+                    </span>
+                  )}
                 </button>
               ))}
               {pendingRole !== null && (
@@ -209,7 +249,9 @@ function UserRow({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-foreground">{user.display_name}</span>
+          <span className="text-sm font-medium text-foreground">
+            {user.display_name}
+          </span>
           <RoleChangeButton
             user={user}
             disabled={adminAccessRequired || isChanging}
@@ -220,12 +262,17 @@ function UserRow({
         <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
           <span>{user.email}</span>
           <span className="hidden sm:inline">
-            {formatIdentityProvider(user.identity_provider, dict.connectorsPage.users.providers)}
+            {formatIdentityProvider(
+              user.identity_provider,
+              dict.connectorsPage.users.providers,
+            )}
           </span>
           {user.last_login_at ? (
             <span>Last seen {formatDateTime(user.last_login_at, locale)}</span>
           ) : (
-            <span className="italic">{dict.connectorsPage.users.neverLoggedIn}</span>
+            <span className="italic">
+              {dict.connectorsPage.users.neverLoggedIn}
+            </span>
           )}
         </div>
       </div>
@@ -237,7 +284,9 @@ function UserRow({
         onClick={() => onOpenDeleteUser(user)}
         className="shrink-0 text-xs"
       >
-        {isDeleting ? dict.connectorsPage.flash.userDeletingLabel : dict.connectorsPage.actions.deleteUser}
+        {isDeleting
+          ? dict.connectorsPage.flash.userDeletingLabel
+          : dict.connectorsPage.actions.deleteUser}
       </Button>
     </div>
   );
@@ -272,8 +321,10 @@ export function AdminUsersTab({
     let users = data.users;
 
     if (filter === "admins") users = users.filter((u) => u.role === "admin");
-    else if (filter === "members") users = users.filter((u) => u.role === "member");
-    else if (filter === "never_logged_in") users = users.filter((u) => !u.last_login_at);
+    else if (filter === "members")
+      users = users.filter((u) => u.role === "member");
+    else if (filter === "never_logged_in")
+      users = users.filter((u) => !u.last_login_at);
 
     const query = userSearch.trim().toLowerCase();
     if (query) {
@@ -289,10 +340,22 @@ export function AdminUsersTab({
   }, [data.users, userSearch, filter]);
 
   const filterOptions: { value: UserFilter; label: string }[] = [
-    { value: "all", label: `${dict.connectorsPage.users.filters.all} (${data.users.length})` },
-    { value: "admins", label: `${dict.connectorsPage.users.filters.admins} (${adminCount})` },
-    { value: "members", label: `${dict.connectorsPage.users.filters.members} (${data.users.length - adminCount})` },
-    { value: "never_logged_in", label: dict.connectorsPage.users.filters.never_logged_in },
+    {
+      value: "all",
+      label: `${dict.connectorsPage.users.filters.all} (${data.users.length})`,
+    },
+    {
+      value: "admins",
+      label: `${dict.connectorsPage.users.filters.admins} (${adminCount})`,
+    },
+    {
+      value: "members",
+      label: `${dict.connectorsPage.users.filters.members} (${data.users.length - adminCount})`,
+    },
+    {
+      value: "never_logged_in",
+      label: dict.connectorsPage.users.filters.never_logged_in,
+    },
   ];
 
   return (
@@ -305,7 +368,11 @@ export function AdminUsersTab({
             {dict.connectorsPage.users.title}
           </h2>
         </div>
-        <Button type="button" disabled={adminAccessRequired} onClick={onOpenCreateDialog}>
+        <Button
+          type="button"
+          disabled={adminAccessRequired}
+          onClick={onOpenCreateDialog}
+        >
           <Plus className="mr-2 h-4 w-4" />
           {dict.connectorsPage.actions.createUser}
         </Button>

@@ -9,7 +9,6 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from app.config import Settings
-from app.retrieval.service import RetrievalSearchHit
 from app.chat.provider_types import (
     ChatCitationRecord,
     ChatConversationTurn,
@@ -17,20 +16,8 @@ from app.chat.provider_types import (
     ChatProvider,
     HttpResponse,
     HttpTransport,
-    LiveDocumentContext,
-    ProviderToolCall,
-    ProviderToolDefinition,
-    ProviderToolInvocation,
-    ProviderToolRoundResult,
-    ProviderToolSelectionError,
     ProviderTranscriptMessage,
     ResolvedChatConfiguration,
-)
-from app.chat.system_prompt import (
-    build_grounded_system_prompt,
-    build_grounded_user_prompt,
-    build_write_action_system_prompt,
-    build_write_action_user_prompt,
 )
 
 
@@ -89,94 +76,13 @@ class BaseHttpChatProvider(ABC):
             transcript=transcript,
         )
 
-    def generate_answer(
-        self,
-        *,
-        message: str,
-        citations: list[RetrievalSearchHit],
-        conversation_history: Sequence[ChatConversationTurn] = (),
-        live_contexts: Sequence[LiveDocumentContext] = (),
-        search_languages: Sequence[str] = (),
-    ) -> ChatGenerationResult:
-        developer_prompt, user_prompt = build_grounded_generation_prompts(
-            message=message,
-            citations=citations,
-            conversation_history=(),
-            live_contexts=live_contexts,
-            search_languages=search_languages,
-        )
-        transcript = build_conversation_transcript(
-            developer_prompt=developer_prompt,
-            conversation_history=conversation_history,
-            user_prompt=user_prompt,
-        )
-        return self._run_completion(
-            transcript=transcript,
-        )
-
-    def generate_grounded_answer_from_context(
-        self,
-        *,
-        message: str,
-        system_prompt: str,
-        conversation_history: Sequence[ChatConversationTurn] = (),
-        seed_citations: Sequence[RetrievalSearchHit] = (),
-        followup_citations: Sequence[RetrievalSearchHit] = (),
-        live_contexts: Sequence[LiveDocumentContext] = (),
-        search_languages: Sequence[str] = (),
-    ) -> ChatGenerationResult:
-        user_prompt = build_grounded_user_prompt(
-            message=message,
-            conversation_history=(),
-            seed_citations=seed_citations,
-            followup_citations=followup_citations,
-            live_contexts=live_contexts,
-            search_languages=search_languages,
-        )
-        transcript = build_conversation_transcript(
-            developer_prompt=system_prompt,
-            conversation_history=conversation_history,
-            user_prompt=user_prompt,
-        )
-        return self._run_completion(
-            transcript=transcript,
-        )
-
-    def select_write_action(
-        self,
-        *,
-        message: str,
-        connector_label: str,
-        tools: Sequence[ProviderToolDefinition],
-        conversation_history: Sequence[ChatConversationTurn] = (),
-    ) -> ProviderToolCall | None:
-        developer_prompt = build_write_action_system_prompt(
-            connector_label=connector_label,
-            tools=tools,
-        )
-        user_prompt = build_write_action_user_prompt(
-            message=message,
-            conversation_history=(),
-        )
-        transcript = build_conversation_transcript(
-            developer_prompt=developer_prompt,
-            conversation_history=conversation_history,
-            user_prompt=user_prompt,
-        )
-        return self._run_tool_selection(
-            transcript=transcript,
-            tools=tools,
-            required=True,
-        )
-
     @abstractmethod
     def _run_completion(
         self,
         *,
         transcript: Sequence[ProviderTranscriptMessage],
         temperature: float | None = None,
-    ) -> ChatGenerationResult:
-        ...
+    ) -> ChatGenerationResult: ...
 
     @abstractmethod
     def _run_web_search(
@@ -185,32 +91,10 @@ class BaseHttpChatProvider(ABC):
         developer_prompt: str,
         user_prompt: str,
         transcript: Sequence[ProviderTranscriptMessage] = (),
-    ) -> ChatGenerationResult:
-        ...
+    ) -> ChatGenerationResult: ...
 
     @abstractmethod
-    def _run_tool_selection(
-        self,
-        *,
-        transcript: Sequence[ProviderTranscriptMessage],
-        tools: Sequence[ProviderToolDefinition],
-        required: bool = False,
-    ) -> ProviderToolCall | None:
-        ...
-
-    @abstractmethod
-    def run_grounded_tool_round(
-        self,
-        *,
-        system_prompt: str,
-        transcript: Sequence[ProviderTranscriptMessage],
-        tools: Sequence[ProviderToolDefinition],
-    ) -> ProviderToolRoundResult:
-        ...
-
-    @abstractmethod
-    def _request_headers(self) -> dict[str, str]:
-        ...
+    def _request_headers(self) -> dict[str, str]: ...
 
     def _post_json(self, url_path: str, payload: dict[str, object]) -> dict[str, object]:
         request_body = json.dumps(payload).encode("utf-8")
@@ -230,28 +114,6 @@ class BaseHttpChatProvider(ABC):
         if not isinstance(parsed_payload, dict):
             raise RuntimeError(f"{self.provider_name} response must be a JSON object.")
         return parsed_payload
-
-    def _raise_tool_selection_error(
-        self,
-        *,
-        status_code: int,
-        tools: list[dict[str, object]],
-        required: bool,
-    ) -> None:
-        raise ProviderToolSelectionError(
-            f"{self.provider_name} request failed with status={status_code}.",
-            debug_payload={
-                "provider": self.provider_name,
-                "model": self.model,
-                "status_code": status_code,
-                "tool_names": [self._extract_tool_name(tool) for tool in tools],
-                "tool_choice_required": required,
-            },
-        )
-
-    @abstractmethod
-    def _extract_tool_name(self, tool_definition: dict[str, object]) -> str | None:
-        ...
 
 
 class UrlLibHttpTransport:
@@ -286,24 +148,10 @@ class DisabledChatProvider:
         del args, kwargs
         raise RuntimeError(self.reason)
 
-    def select_write_action(
-        self,
-        *,
-        message: str,
-        connector_label: str,
-        tools: Sequence[ProviderToolDefinition],
-        conversation_history: Sequence[ChatConversationTurn] = (),
-    ) -> ProviderToolCall | None:
-        del message, connector_label, tools, conversation_history
-        return None
-
     def __getattr__(self, name: str) -> Callable[..., object]:
         if name in {
-            "generate_answer",
             "generate_general_answer",
             "generate_general_answer_with_web_search",
-            "generate_grounded_answer_from_context",
-            "run_grounded_tool_round",
         }:
             return self._raise_disabled
         raise AttributeError(name)
@@ -341,7 +189,9 @@ class OpenAIChatProvider(BaseHttpChatProvider):
             {
                 "model": self.model,
                 "temperature": self.temperature if temperature is None else temperature,
-                "messages": _build_openai_transcript_messages(transcript, provider_name=self.provider_name),
+                "messages": _build_openai_transcript_messages(
+                    transcript, provider_name=self.provider_name
+                ),
             }
         )
         response_payload = self._post_json("chat/completions", payload)
@@ -367,50 +217,6 @@ class OpenAIChatProvider(BaseHttpChatProvider):
                 "developer_prompt": developer_prompt,
                 "user_prompt": user_prompt,
                 "transcript": _serialize_transcript_debug(transcript),
-            },
-        )
-
-    def _run_tool_selection(
-        self,
-        *,
-        transcript: Sequence[ProviderTranscriptMessage],
-        tools: Sequence[ProviderToolDefinition],
-        required: bool = False,
-    ) -> ProviderToolCall | None:
-        developer_prompt, _user_prompt = split_transcript_for_debug(transcript)
-        tool_definitions = [_build_openai_tool_definition(tool) for tool in tools]
-        payload: dict[str, object] = {
-            "model": self.model,
-            "temperature": 0.0,
-            "messages": _build_openai_transcript_messages(transcript, provider_name=self.provider_name),
-            "tools": tool_definitions,
-        }
-        if required:
-            payload["tool_choice"] = "required"
-        request_body = json.dumps(self._apply_openrouter_provider_preferences(payload)).encode("utf-8")
-        response = self.transport.request(
-            method="POST",
-            url=f"{self.base_url.rstrip('/')}/chat/completions",
-            headers=self._request_headers(),
-            body=request_body,
-            timeout_seconds=self.timeout_seconds,
-        )
-        if response.status_code >= 400:
-            self._raise_tool_selection_error(
-                status_code=response.status_code,
-                tools=tool_definitions,
-                required=required,
-            )
-        response_payload = json.loads(response.body.decode("utf-8"))
-        tool_call = _read_openai_tool_call(response_payload)
-        if tool_call is None:
-            return None
-        return ProviderToolCall(
-            name=tool_call.name,
-            arguments=tool_call.arguments,
-            debug_payload={
-                "provider": self.provider_name,
-                "model": self.model,
             },
         )
 
@@ -448,40 +254,9 @@ class OpenAIChatProvider(BaseHttpChatProvider):
             citations=_extract_openai_web_citations(response_payload),
         )
 
-    def run_grounded_tool_round(
-        self,
-        *,
-        system_prompt: str,
-        transcript: Sequence[ProviderTranscriptMessage],
-        tools: Sequence[ProviderToolDefinition],
-    ) -> ProviderToolRoundResult:
-        request_body = json.dumps(
-            self._apply_openrouter_provider_preferences(
-                {
-                    "model": self.model,
-                    "temperature": 0.0,
-                    "messages": _build_openai_transcript_messages(transcript, provider_name=self.provider_name),
-                    "tools": [_build_openai_tool_definition(tool) for tool in tools],
-                }
-            )
-        ).encode("utf-8")
-        response = self.transport.request(
-            method="POST",
-            url=f"{self.base_url.rstrip('/')}/chat/completions",
-            headers=self._request_headers(),
-            body=request_body,
-            timeout_seconds=self.timeout_seconds,
-        )
-        if response.status_code >= 400:
-            error_details = response.body.decode("utf-8", errors="replace")
-            print(f"DEBUG: OpenAI chat completion failed for {self.provider_name}. Status={response.status_code}, Body={error_details}")
-            raise RuntimeError(
-                f"OpenAI chat completion failed with status={response.status_code}. Details: {error_details[:200]}"
-            )
-        response_payload = json.loads(response.body.decode("utf-8"))
-        return _read_openai_tool_round(response_payload, system_prompt=system_prompt, transcript=transcript)
-
-    def _apply_openrouter_provider_preferences(self, payload: dict[str, object]) -> dict[str, object]:
+    def _apply_openrouter_provider_preferences(
+        self, payload: dict[str, object]
+    ) -> dict[str, object]:
         if self.provider_name != "openrouter":
             return payload
         provider_slug = (self.openrouter_provider_slug or "").strip()
@@ -494,9 +269,6 @@ class OpenAIChatProvider(BaseHttpChatProvider):
                 "allow_fallbacks": False,
             },
         }
-
-    def _extract_tool_name(self, tool_definition: dict[str, object]) -> str | None:
-        return _read_openai_function_name(tool_definition)
 
 
 @dataclass(slots=True)
@@ -546,52 +318,6 @@ class AnthropicChatProvider(BaseHttpChatProvider):
                 "developer_prompt": developer_prompt,
                 "user_prompt": user_prompt,
                 "transcript": _serialize_transcript_debug(transcript),
-            },
-        )
-
-    def _run_tool_selection(
-        self,
-        *,
-        transcript: Sequence[ProviderTranscriptMessage],
-        tools: Sequence[ProviderToolDefinition],
-        required: bool = False,
-    ) -> ProviderToolCall | None:
-        developer_prompt, _user_prompt = split_transcript_for_debug(transcript)
-        tool_definitions = [_build_anthropic_tool_definition(tool) for tool in tools]
-        payload: dict[str, object] = {
-            "model": self.model,
-            "temperature": 0.0,
-            "max_tokens": self.max_tokens,
-            "system": developer_prompt,
-            "messages": _build_anthropic_transcript_messages(transcript),
-            "tools": tool_definitions,
-        }
-        if required:
-            payload["tool_choice"] = {"type": "any"}
-        request_body = json.dumps(payload).encode("utf-8")
-        response = self.transport.request(
-            method="POST",
-            url=f"{self.base_url.rstrip('/')}/messages",
-            headers=self._request_headers(),
-            body=request_body,
-            timeout_seconds=self.timeout_seconds,
-        )
-        if response.status_code >= 400:
-            self._raise_tool_selection_error(
-                status_code=response.status_code,
-                tools=tool_definitions,
-                required=required,
-            )
-        response_payload = json.loads(response.body.decode("utf-8"))
-        tool_call = _read_anthropic_tool_call(response_payload)
-        if tool_call is None:
-            return None
-        return ProviderToolCall(
-            name=tool_call.name,
-            arguments=tool_call.arguments,
-            debug_payload={
-                "provider": "anthropic",
-                "model": self.model,
             },
         )
 
@@ -645,40 +371,23 @@ class AnthropicChatProvider(BaseHttpChatProvider):
             citations=_extract_anthropic_web_citations(response_payload),
         )
 
-    def run_grounded_tool_round(
-        self,
-        *,
-        system_prompt: str,
-        transcript: Sequence[ProviderTranscriptMessage],
-        tools: Sequence[ProviderToolDefinition],
-    ) -> ProviderToolRoundResult:
-        payload = {
-            "model": self.model,
-            "temperature": 0.0,
-            "max_tokens": self.max_tokens,
-            "system": system_prompt,
-            "messages": _build_anthropic_transcript_messages(transcript),
-            "tools": [_build_anthropic_tool_definition(tool) for tool in tools],
-        }
-        response_payload = self._post_json("messages", payload)
-        return _read_anthropic_tool_round(response_payload, system_prompt=system_prompt, transcript=transcript)
-
-    def _extract_tool_name(self, tool_definition: dict[str, object]) -> str | None:
-        return _read_anthropic_tool_name(tool_definition)
-
 
 def build_default_chat_provider(settings: Settings | None = None) -> ChatProvider:
     return _build_disabled_chat_provider("Chat provider is not configured.")
 
 
-def build_chat_provider_from_configuration(configuration: ResolvedChatConfiguration) -> ChatProvider:
+def build_chat_provider_from_configuration(
+    configuration: ResolvedChatConfiguration,
+) -> ChatProvider:
     provider = configuration.provider.strip().lower()
     if provider in {"", "preview", "disabled"}:
         return _build_disabled_chat_provider("Chat provider is not configured.")
 
     if provider not in {"openai", "openrouter", "gemini", "mistral"}:
         if provider != "anthropic":
-            return _build_disabled_chat_provider(f"Unsupported chat provider: {configuration.provider}")
+            return _build_disabled_chat_provider(
+                f"Unsupported chat provider: {configuration.provider}"
+            )
 
         if not configuration.api_key:
             return _build_disabled_chat_provider("Chat provider secret is unavailable.")
@@ -711,38 +420,14 @@ def build_chat_provider_from_configuration(configuration: ResolvedChatConfigurat
     )
 
 
-def build_grounded_generation_prompts(
-    *,
-    message: str,
-    citations: list[RetrievalSearchHit],
-    conversation_history: Sequence[ChatConversationTurn] = (),
-    live_contexts: Sequence[LiveDocumentContext] = (),
-    search_languages: Sequence[str] = (),
-) -> tuple[str, str]:
-    developer_prompt = build_grounded_system_prompt(
-        connector_types=tuple({citation.connector_type for citation in citations}),
-        search_languages=search_languages,
-    )
-    user_prompt = build_grounded_user_prompt(
-        message=message,
-        conversation_history=conversation_history,
-        seed_citations=citations,
-        followup_citations=(),
-        live_contexts=live_contexts,
-        search_languages=search_languages,
-    )
-    return developer_prompt, user_prompt
-
-
 def build_general_generation_prompts(
     *,
     message: str,
     conversation_history: Sequence[ChatConversationTurn] = (),
 ) -> tuple[str, str]:
     developer_prompt = (
-        "You are Data Genie, an internal enterprise assistant. "
+        "You are Data Genie, a helpful assistant. "
         "Answer the user's question directly and concisely. "
-        "Do not claim to have used indexed company sources unless they were provided. "
         "If you are unsure, say so plainly."
     )
     prompt_sections: list[str] = []
@@ -907,6 +592,8 @@ def _read_openai_responses_output_text(payload: object) -> str:
             if isinstance(text, str) and text.strip():
                 content_parts.append(text.strip())
     return "\n\n".join(content_parts).strip()
+
+
 def supports_provider_web_search(provider: str, model: str | None) -> bool:
     normalized_provider = provider.strip().lower()
     normalized_model = (model or "").strip().lower()
@@ -917,311 +604,6 @@ def supports_provider_web_search(provider: str, model: str | None) -> bool:
     if normalized_provider == "anthropic":
         return normalized_model.startswith("claude")
     return False
-
-
-def _build_openai_tool_definition(tool: ProviderToolDefinition) -> dict[str, object]:
-    return {
-        "type": "function",
-        "function": {
-            "name": tool.name,
-            "description": tool.description,
-            "parameters": tool.parameters,
-        },
-    }
-
-
-def _build_anthropic_tool_definition(tool: ProviderToolDefinition) -> dict[str, object]:
-    return {
-        "name": tool.name,
-        "description": tool.description,
-        "input_schema": tool.parameters,
-    }
-
-
-def _read_openai_tool_call(payload: object) -> ProviderToolCall | None:
-    if not isinstance(payload, dict):
-        raise RuntimeError("OpenAI chat completion response must be a JSON object.")
-    choices = payload.get("choices")
-    if not isinstance(choices, list) or not choices:
-        raise RuntimeError("OpenAI chat completion response did not include choices.")
-    first_choice = choices[0]
-    if not isinstance(first_choice, dict):
-        raise RuntimeError("OpenAI chat completion choice must be an object.")
-    message_payload = first_choice.get("message")
-    if not isinstance(message_payload, dict):
-        raise RuntimeError("OpenAI chat completion choice missing message payload.")
-    tool_calls = message_payload.get("tool_calls")
-    if not isinstance(tool_calls, list) or not tool_calls:
-        return None
-    first_tool_call = tool_calls[0]
-    if not isinstance(first_tool_call, dict):
-        raise RuntimeError("OpenAI tool call payload must be an object.")
-    function_payload = first_tool_call.get("function")
-    if not isinstance(function_payload, dict):
-        raise RuntimeError("OpenAI tool call must include a function payload.")
-    name = function_payload.get("name")
-    arguments = function_payload.get("arguments")
-    if not isinstance(name, str) or not name.strip():
-        raise RuntimeError("OpenAI tool call function name is missing.")
-    if not isinstance(arguments, str):
-        raise RuntimeError("OpenAI tool call arguments must be a JSON string.")
-    parsed_arguments = json.loads(arguments)
-    if not isinstance(parsed_arguments, dict):
-        raise RuntimeError("OpenAI tool call arguments must decode to an object.")
-    return ProviderToolCall(name=name.strip(), arguments=parsed_arguments)
-
-
-def _build_openai_transcript_messages(
-    transcript: Sequence[ProviderTranscriptMessage],
-    *,
-    provider_name: str | None = None,
-) -> list[dict[str, object]]:
-    messages: list[dict[str, object]] = []
-    for entry in transcript:
-        if entry.role == "developer":
-            role = "system" if provider_name != "openai" else "developer"
-            messages.append({"role": role, "content": entry.content or ""})
-            continue
-        if entry.role == "user":
-            messages.append({"role": "user", "content": entry.content or ""})
-            continue
-        if entry.role == "assistant":
-            payload: dict[str, object] = {
-                "role": "assistant",
-                "content": entry.content or "",
-            }
-            if entry.tool_calls:
-                tool_calls_payload: list[dict[str, object]] = []
-                for tool_call in entry.tool_calls:
-                    item: dict[str, object] = {
-                        "id": tool_call.id,
-                        "type": "function",
-                        "function": {
-                            "name": tool_call.name,
-                            "arguments": json.dumps(tool_call.arguments),
-                        },
-                    }
-                    if tool_call.debug_payload and "extra_content" in tool_call.debug_payload:
-                        item["extra_content"] = tool_call.debug_payload["extra_content"]
-                    elif provider_name == "gemini":
-                        # Add a skip signature if we don't have one (e.g. from a different provider or manual injection)
-                        item["extra_content"] = {
-                            "google": {
-                                "thought_signature": "skip_thought_signature_validator"
-                            }
-                        }
-                    tool_calls_payload.append(item)
-                payload["tool_calls"] = tool_calls_payload
-            messages.append(payload)
-            continue
-        if entry.role == "tool":
-            if not entry.tool_call_id:
-                raise RuntimeError("OpenAI tool transcript entry requires tool_call_id.")
-            messages.append(
-                {
-                    "role": "tool",
-                    "tool_call_id": entry.tool_call_id,
-                    "content": entry.content or "",
-                }
-            )
-            continue
-        raise RuntimeError(f"Unsupported OpenAI transcript role: {entry.role}")
-    return messages
-
-
-def _read_openai_tool_round(
-    payload: object,
-    *,
-    system_prompt: str,
-    transcript: Sequence[ProviderTranscriptMessage],
-) -> ProviderToolRoundResult:
-    if not isinstance(payload, dict):
-        raise RuntimeError("OpenAI chat completion response must be a JSON object.")
-    choices = payload.get("choices")
-    if not isinstance(choices, list) or not choices:
-        raise RuntimeError("OpenAI chat completion response did not include choices.")
-    first_choice = choices[0]
-    if not isinstance(first_choice, dict):
-        raise RuntimeError("OpenAI chat completion choice must be an object.")
-    message_payload = first_choice.get("message")
-    if not isinstance(message_payload, dict):
-        raise RuntimeError("OpenAI chat completion choice missing message payload.")
-
-    content = _read_openai_message_content(message_payload.get("content")) or None
-    tool_calls_payload = message_payload.get("tool_calls")
-    tool_calls: list[ProviderToolInvocation] = []
-    if isinstance(tool_calls_payload, list):
-        for index, entry in enumerate(tool_calls_payload, start=1):
-            if not isinstance(entry, dict):
-                continue
-            function_payload = entry.get("function")
-            if not isinstance(function_payload, dict):
-                continue
-            name = function_payload.get("name")
-            arguments = function_payload.get("arguments")
-            if not isinstance(name, str) or not name.strip() or not isinstance(arguments, str):
-                continue
-            parsed_arguments = json.loads(arguments)
-            if not isinstance(parsed_arguments, dict):
-                continue
-
-            item_debug_payload: dict[str, object] = {}
-            extra_content = entry.get("extra_content")
-            if isinstance(extra_content, dict):
-                item_debug_payload["extra_content"] = extra_content
-
-            tool_calls.append(
-                ProviderToolInvocation(
-                    id=str(entry.get("id") or f"call_{index}"),
-                    name=name.strip(),
-                    arguments=parsed_arguments,
-                    debug_payload=item_debug_payload or None,
-                )
-            )
-
-    usage_payload = payload.get("usage")
-    usage = _normalize_usage_payload(usage_payload)
-    return ProviderToolRoundResult(
-        content=content,
-        tool_calls=tuple(tool_calls),
-        provider="openai",
-        model=_read_string_from_mapping(payload, "model") or "openai",
-        usage=usage,
-        debug_payload={
-            "system_prompt": system_prompt,
-            "transcript_length": len(transcript),
-        },
-    )
-
-
-def _read_anthropic_tool_call(payload: object) -> ProviderToolCall | None:
-    if not isinstance(payload, dict):
-        raise RuntimeError("Anthropic messages response must be a JSON object.")
-    content = payload.get("content")
-    if not isinstance(content, list):
-        raise RuntimeError("Anthropic messages response content must be a list.")
-    for entry in content:
-        if not isinstance(entry, dict):
-            continue
-        if entry.get("type") != "tool_use":
-            continue
-        name = entry.get("name")
-        input_payload = entry.get("input")
-        if not isinstance(name, str) or not name.strip():
-            raise RuntimeError("Anthropic tool use entry is missing a name.")
-        if not isinstance(input_payload, dict):
-            raise RuntimeError("Anthropic tool use input must be an object.")
-        return ProviderToolCall(name=name.strip(), arguments=input_payload)
-    return None
-
-
-def _build_anthropic_transcript_messages(
-    transcript: Sequence[ProviderTranscriptMessage],
-) -> list[dict[str, object]]:
-    messages: list[dict[str, object]] = []
-    for entry in transcript:
-        if entry.role == "developer":
-            continue
-        if entry.role == "user":
-            messages.append({"role": "user", "content": entry.content or ""})
-            continue
-        if entry.role == "assistant":
-            if entry.tool_calls:
-                content: list[dict[str, object]] = []
-                if entry.content:
-                    content.append({"type": "text", "text": entry.content})
-                content.extend(
-                    {
-                        "type": "tool_use",
-                        "id": tool_call.id,
-                        "name": tool_call.name,
-                        "input": tool_call.arguments,
-                    }
-                    for tool_call in entry.tool_calls
-                )
-                messages.append({"role": "assistant", "content": content})
-            else:
-                messages.append({"role": "assistant", "content": entry.content or ""})
-            continue
-        if entry.role == "tool":
-            if not entry.tool_call_id:
-                raise RuntimeError("Anthropic tool transcript entry requires tool_call_id.")
-            messages.append(
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "tool_result",
-                            "tool_use_id": entry.tool_call_id,
-                            "content": entry.content or "",
-                        }
-                    ],
-                }
-            )
-            continue
-        raise RuntimeError(f"Unsupported Anthropic transcript role: {entry.role}")
-    return messages
-
-
-def _read_anthropic_tool_round(
-    payload: object,
-    *,
-    system_prompt: str,
-    transcript: Sequence[ProviderTranscriptMessage],
-) -> ProviderToolRoundResult:
-    if not isinstance(payload, dict):
-        raise RuntimeError("Anthropic messages response must be a JSON object.")
-    content_payload = payload.get("content")
-    if not isinstance(content_payload, list):
-        raise RuntimeError("Anthropic messages response content must be a list.")
-    content_parts: list[str] = []
-    tool_calls: list[ProviderToolInvocation] = []
-    for index, entry in enumerate(content_payload, start=1):
-        if not isinstance(entry, dict):
-            continue
-        if entry.get("type") == "text":
-            text = entry.get("text")
-            if isinstance(text, str) and text.strip():
-                content_parts.append(text.strip())
-            continue
-        if entry.get("type") != "tool_use":
-            continue
-        name = entry.get("name")
-        input_payload = entry.get("input")
-        if not isinstance(name, str) or not name.strip() or not isinstance(input_payload, dict):
-            continue
-        tool_calls.append(
-            ProviderToolInvocation(
-                id=str(entry.get("id") or f"toolu_{index}"),
-                name=name.strip(),
-                arguments=input_payload,
-            )
-        )
-    usage = _normalize_anthropic_usage_payload(payload.get("usage"))
-    return ProviderToolRoundResult(
-        content="\n\n".join(content_parts).strip() or None,
-        tool_calls=tuple(tool_calls),
-        provider="anthropic",
-        model=_read_string_from_mapping(payload, "model") or "anthropic",
-        usage=usage,
-        debug_payload={
-            "system_prompt": system_prompt,
-            "transcript_length": len(transcript),
-        },
-    )
-
-
-def _read_openai_function_name(tool_definition: dict[str, object]) -> str | None:
-    function_payload = tool_definition.get("function")
-    if not isinstance(function_payload, dict):
-        return None
-    name = function_payload.get("name")
-    return name if isinstance(name, str) and name.strip() else None
-
-
-def _read_anthropic_tool_name(tool_definition: dict[str, object]) -> str | None:
-    name = tool_definition.get("name")
-    return name if isinstance(name, str) and name.strip() else None
 
 
 def _extract_openai_web_citations(payload: object) -> tuple[ChatCitationRecord, ...]:
@@ -1279,7 +661,9 @@ def _extract_anthropic_web_citations(payload: object) -> tuple[ChatCitationRecor
             continue
         if entry.get("type") == "text":
             text = entry.get("text") if isinstance(entry.get("text"), str) else None
-            for citation in entry.get("citations", []) if isinstance(entry.get("citations"), list) else []:
+            for citation in (
+                entry.get("citations", []) if isinstance(entry.get("citations"), list) else []
+            ):
                 if not isinstance(citation, dict):
                     continue
                 url = _read_string_from_mapping(citation, "url")
@@ -1328,7 +712,9 @@ def _extract_anthropic_web_citations(payload: object) -> tuple[ChatCitationRecor
     return _dedupe_web_citations(citations)
 
 
-def _dedupe_web_citations(citations: Sequence[ChatCitationRecord]) -> tuple[ChatCitationRecord, ...]:
+def _dedupe_web_citations(
+    citations: Sequence[ChatCitationRecord],
+) -> tuple[ChatCitationRecord, ...]:
     deduped: list[ChatCitationRecord] = []
     seen: set[str] = set()
     for citation in citations:
@@ -1359,3 +745,27 @@ def _extract_annotation_span(annotation: dict[str, object], text: str | None) ->
         return None
     snippet = text[start_index:end_index].strip()
     return snippet or None
+
+
+def _build_openai_transcript_messages(
+    transcript: Sequence[ProviderTranscriptMessage], *, provider_name: str | None = None
+) -> list[dict[str, object]]:
+    return [
+        {
+            "role": ("developer" if provider_name == "openai" else "system")
+            if entry.role == "developer"
+            else entry.role,
+            "content": entry.content or "",
+        }
+        for entry in transcript
+    ]
+
+
+def _build_anthropic_transcript_messages(
+    transcript: Sequence[ProviderTranscriptMessage],
+) -> list[dict[str, object]]:
+    return [
+        {"role": entry.role, "content": entry.content or ""}
+        for entry in transcript
+        if entry.role != "developer"
+    ]

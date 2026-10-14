@@ -20,42 +20,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      worker_http:
-        condition: service_started
-    environment:
-      DATA_GENIE_APP_ENV: ${environment}
-      DATA_GENIE_AUTH_MODE: ${auth_mode}
-      DATA_GENIE_DATABASE_URL: postgresql+psycopg://${db_user}:${db_password}@postgres:5432/${db_name}
-      DATA_GENIE_WORKER_BASE_URL: http://worker_http:8080
-      DATA_GENIE_WORKER_DRAIN_SHARED_SECRET: ${worker_drain_shared_secret}
-    expose:
-      - "8080"
-
-  worker_http:
-    image: ${worker_image}
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-    environment:
-      DATA_GENIE_APP_ENV: ${environment}
-      DATA_GENIE_DATABASE_URL: postgresql+psycopg://${db_user}:${db_password}@postgres:5432/${db_name}
-      DATA_GENIE_WORKER_DRAIN_SHARED_SECRET: ${worker_drain_shared_secret}
-    expose:
-      - "8080"
-
-  worker_loop:
-    image: ${worker_image}
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-    command: ["python", "-m", "app.main", "--run-loop", "--poll-interval-seconds", "${worker_poll_interval_seconds}"]
-    environment:
-      DATA_GENIE_APP_ENV: ${environment}
-      DATA_GENIE_DATABASE_URL: postgresql+psycopg://${db_user}:${db_password}@postgres:5432/${db_name}
-
-  web:
+      web:
     image: ${web_image}
     restart: unless-stopped
     depends_on:

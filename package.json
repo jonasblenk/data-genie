@@ -10,8 +10,6 @@
     "dev:local:runtime": "./scripts/local-dev.sh runtime",
     "dev:db": "docker compose up -d postgres",
     "dev:db:down": "docker compose down",
-    "dev:sync-once": "./scripts/local-dev.sh sync-once",
-    "dev:worker:drain": "./scripts/local-dev.sh worker-drain",
     "dev:web": "pnpm --dir apps/web dev",
     "build:web": "pnpm --dir apps/web build",
     "start:web": "pnpm --dir apps/web start",
@@ -23,17 +21,12 @@
     "test:api": "uv run --directory apps/api pytest",
     "db:upgrade:api": "uv run --directory apps/api alembic upgrade head",
     "db:current:api": "uv run --directory apps/api alembic current",
-    "dev:worker": "uv run --directory apps/worker python -m app.main",
-    "dev:worker:server": "uv run --directory apps/worker uvicorn app.server:app --reload --host 0.0.0.0 --port 8080",
-    "test:worker": "uv run --directory apps/worker pytest",
-    "test:plugins": "PYTHONPATH=\"apps/worker\" uv run pytest --import-mode=importlib packages/data_genie_plugin_base/tests/ packages/data_genie_plugin_jira/tests/ packages/data_genie_plugin_google_drive/tests/",
     "test:web:ui": "pnpm --dir apps/web test:ui",
     "test:web:server": "pnpm --dir apps/web test:server",
-    "ci:verify": "pnpm lint:web && pnpm typecheck:web && pnpm test:web:ui && pnpm test:web:server && pnpm test:plugins && pnpm test:api && pnpm test:worker",
+    "ci:verify": "pnpm lint:web && pnpm build:web && pnpm typecheck:web && pnpm test:web:ui && pnpm test:web:server && pnpm typecheck:py && pnpm test:api",
     "terraform:fmt": "terraform -chdir=infra/terraform fmt -recursive",
     "build:image:web": "docker build -f apps/web/Dockerfile -t data-genie-web .",
     "build:image:api": "docker build -f apps/api/Dockerfile -t data-genie-api .",
-    "build:image:worker": "docker build -f apps/worker/Dockerfile -t data-genie-worker .",
     "publish:single-vm-images": "./scripts/publish-single-vm-images.sh"
   }
 }

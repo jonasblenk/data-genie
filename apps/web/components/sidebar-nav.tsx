@@ -262,13 +262,6 @@ export function SidebarNav({
           expanded={expanded}
           onNavigate={onNavigate}
         />
-        <NavItem
-          item={searchItem}
-          pathname={pathname}
-          currentThreadId={currentThreadId}
-          expanded={expanded}
-          onNavigate={onNavigate}
-        />
       </div>
 
       <section className="mt-6 flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -517,7 +510,7 @@ export function getSidebarUserSettingsItem(
   dict: Dictionary,
 ): SidebarSettingsItem {
   return {
-    to: "/settings/integrations",
+    to: "/settings/preferences",
     label: dict.common.sidebar.settingsLabel,
     icon: Settings,
   };

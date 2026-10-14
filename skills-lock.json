@@ -11,16 +11,6 @@
       "sourceType": "github",
       "computedHash": "063a0e6448123cd359ad0044cc46b0e490cc7964d45ef4bb9fd842bd2ffbca67"
     },
-    "llamaindex": {
-      "source": "davila7/claude-code-templates",
-      "sourceType": "github",
-      "computedHash": "49e9ae0a9911170deb9f62e90968bd4318100f6c903d68545e1876794ac341af"
-    },
-    "rag-implementation": {
-      "source": "wshobson/agents",
-      "sourceType": "github",
-      "computedHash": "fcf8874b44501e34362a3c31e231f922f3ea1376c8afaf92e8550f88287e1ca2"
-    },
     "shadcn": {
       "source": "shadcn/ui",
       "sourceType": "github",

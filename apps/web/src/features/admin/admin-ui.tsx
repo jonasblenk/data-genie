@@ -32,7 +32,7 @@ export function Toast({
       clearTimeout(exitTimer);
       clearTimeout(hideTimer);
     };
-  // reset when content changes
+    // reset when content changes
   }, [title, body, tone]);
 
   if (!visible) return null;
@@ -82,7 +82,14 @@ export function TabButton({
   dot?: "warning" | "error" | null;
 }) {
   return (
-    <Link to={to} className={cn("app-tab-button", active && "app-tab-button--active", "gap-2")}>
+    <Link
+      to={to}
+      className={cn(
+        "app-tab-button",
+        active && "app-tab-button--active",
+        "gap-2",
+      )}
+    >
       <Icon className={cn("h-4 w-4 shrink-0", active && "text-primary")} />
       {label}
       {dot ? (
@@ -103,20 +110,8 @@ export function getAdminTabHref(activeTab: AdminTabId) {
   if (activeTab === "status") {
     return "/admin";
   }
-  if (activeTab === "connectors") {
-    return "/admin/connectors";
-  }
-  if (activeTab === "synchronization") {
-    return "/admin/synchronization";
-  }
-  if (activeTab === "embeddings") {
-    return "/admin/embeddings";
-  }
   if (activeTab === "users") {
     return "/admin/users";
-  }
-  if (activeTab === "documents") {
-    return "/admin/documents";
   }
   return "/admin/providers";
 }
@@ -151,7 +146,11 @@ export function DataCell({
   children: ReactNode;
   className?: string;
 }) {
-  return <td className={cn("text-sm text-muted-foreground", className)}>{children}</td>;
+  return (
+    <td className={cn("text-sm text-muted-foreground", className)}>
+      {children}
+    </td>
+  );
 }
 
 export function EmptyStateCard({
@@ -187,7 +186,9 @@ export function StatusTile({
       <Icon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
       <div className="min-w-0">
         <p className="app-kicker">{label}</p>
-        <p className="mt-1 truncate text-sm font-semibold text-foreground">{value}</p>
+        <p className="mt-1 truncate text-sm font-semibold text-foreground">
+          {value}
+        </p>
       </div>
     </div>
   );

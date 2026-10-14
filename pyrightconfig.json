@@ -3,89 +3,17 @@
   "venv": ".venv",
   "include": [
     "apps/api",
-    "apps/worker",
-    "packages/data_genie_plugin_base",
-    "packages/data_genie_plugin_google_drive",
-    "packages/data_genie_plugin_jira"
+    "packages/python_shared"
   ],
   "executionEnvironments": [
     {
-      "root": "packages/data_genie_plugin_base/data_genie_plugin_base/api_runtime",
-      "extraPaths": [
-        "apps/api",
-        "packages/python_shared",
-        "packages/data_genie_plugin_base",
-        "packages/data_genie_plugin_google_drive",
-        "packages/data_genie_plugin_jira"
-      ]
-    },
-    {
-      "root": "packages/data_genie_plugin_google_drive/data_genie_plugin_google_drive/api",
-      "extraPaths": [
-        "apps/api",
-        "packages/python_shared",
-        "packages/data_genie_plugin_base",
-        "packages/data_genie_plugin_google_drive",
-        "packages/data_genie_plugin_jira"
-      ]
-    },
-    {
-      "root": "packages/data_genie_plugin_jira/data_genie_plugin_jira/api",
-      "extraPaths": [
-        "apps/api",
-        "packages/python_shared",
-        "packages/data_genie_plugin_base",
-        "packages/data_genie_plugin_google_drive",
-        "packages/data_genie_plugin_jira"
-      ]
-    },
-    {
-      "root": "packages/data_genie_plugin_base/data_genie_plugin_base/worker_runtime",
-      "extraPaths": [
-        "apps/worker",
-        "packages/python_shared",
-        "packages/data_genie_plugin_base",
-        "packages/data_genie_plugin_google_drive",
-        "packages/data_genie_plugin_jira"
-      ]
-    },
-    {
-      "root": "packages/data_genie_plugin_google_drive/data_genie_plugin_google_drive/worker",
-      "extraPaths": [
-        "apps/worker",
-        "packages/python_shared",
-        "packages/data_genie_plugin_base",
-        "packages/data_genie_plugin_google_drive",
-        "packages/data_genie_plugin_jira"
-      ]
-    },
-    {
-      "root": "packages/data_genie_plugin_jira/data_genie_plugin_jira/worker",
-      "extraPaths": [
-        "apps/worker",
-        "packages/python_shared",
-        "packages/data_genie_plugin_base",
-        "packages/data_genie_plugin_google_drive",
-        "packages/data_genie_plugin_jira"
-      ]
-    },
-    {
       "root": "apps/api",
       "extraPaths": [
-        "packages/python_shared",
-        "packages/data_genie_plugin_base",
-        "packages/data_genie_plugin_google_drive",
-        "packages/data_genie_plugin_jira"
+        "packages/python_shared"
       ]
     },
     {
-      "root": "apps/worker",
-      "extraPaths": [
-        "packages/python_shared",
-        "packages/data_genie_plugin_base",
-        "packages/data_genie_plugin_google_drive",
-        "packages/data_genie_plugin_jira"
-      ]
+      "root": "packages/python_shared"
     }
   ]
 }

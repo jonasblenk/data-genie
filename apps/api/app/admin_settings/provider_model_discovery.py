@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 import json
 
-from app.approvals.transport import HttpTransport
+from app.admin_settings.http_transport import HttpTransport
 from app.admin_settings.provider_catalog import provider_catalog_entry, provider_label
 from data_genie_shared.parsing import read_string as _read_string
 
@@ -49,7 +49,9 @@ def _discover_openai_compatible_models(
     payload = _decode_json_response(provider_id=provider_id, status_code=status_code, body=body)
     data = payload.get("data") if isinstance(payload, dict) else None
     if not isinstance(data, list):
-        raise ProviderModelDiscoveryError(f"{provider_label(provider_id)} did not return a model list.")
+        raise ProviderModelDiscoveryError(
+            f"{provider_label(provider_id)} did not return a model list."
+        )
 
     discovered: list[dict[str, object]] = []
     for entry in data:
@@ -62,7 +64,8 @@ def _discover_openai_compatible_models(
             _build_discovered_model_record(
                 provider_id=provider_id,
                 model_id=model_id,
-                display_label=_read_string(entry.get("name")) or _read_string(entry.get("display_name")),
+                display_label=_read_string(entry.get("name"))
+                or _read_string(entry.get("display_name")),
                 released_at=_extract_release_date(entry),
             )
         )
@@ -101,7 +104,8 @@ def _discover_anthropic_models(
             _build_discovered_model_record(
                 provider_id="anthropic",
                 model_id=model_id,
-                display_label=_read_string(entry.get("display_name")) or _read_string(entry.get("name")),
+                display_label=_read_string(entry.get("display_name"))
+                or _read_string(entry.get("name")),
                 released_at=_extract_release_date(entry),
             )
         )
@@ -118,7 +122,10 @@ def _decode_json_response(*, provider_id: str, status_code: int, body: bytes) ->
 
     if not 200 <= status_code < 300:
         detail = _extract_provider_error_detail(payload)
-        message = detail or f"{provider_label(provider_id)} model discovery failed with status {status_code}."
+        message = (
+            detail
+            or f"{provider_label(provider_id)} model discovery failed with status {status_code}."
+        )
         raise ProviderModelDiscoveryError(message)
 
     return payload if isinstance(payload, dict) else {}
@@ -166,7 +173,9 @@ def _build_discovered_model_record(
     released_at: str | None,
 ) -> dict[str, object]:
     catalog_entry = provider_catalog_entry(provider_id)
-    suggestions = catalog_entry.get("llmModelSuggestions") if isinstance(catalog_entry, dict) else None
+    suggestions = (
+        catalog_entry.get("llmModelSuggestions") if isinstance(catalog_entry, dict) else None
+    )
     catalog_label = None
     if isinstance(suggestions, list):
         for suggestion in suggestions:

@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { getConnectorDashboardData } from "@/lib/api";
+import { getAdminDashboardData } from "@/lib/api";
 
 export const adminDashboardQueryKey = ["admin-dashboard"] as const;
 
@@ -10,6 +10,6 @@ export function adminDashboardQueryOptions(input: {
 }) {
   return queryOptions({
     queryKey: [...adminDashboardQueryKey, input] as const,
-    queryFn: getConnectorDashboardData,
+    queryFn: getAdminDashboardData,
   });
 }

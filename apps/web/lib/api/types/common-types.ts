@@ -1,21 +1,5 @@
-import type { SearchLanguageId, SharedConnectorTypeId, SharedLlmProviderId } from "@data-genie/shared";
-
-export type ConnectorType = SharedConnectorTypeId;
-export type ConnectorCredentialAuthKind = "oauth" | "oauth_refresh_token" | "service_account";
-export type ChatMode = "grounded" | "general";
+import type { SharedLlmProviderId } from "@data-genie/shared";
+// Source identifiers in pre-cleanup saved history are read as strings only.
+export type ConnectorType = string;
+export type ChatMode = "general";
 export type LlmProviderId = SharedLlmProviderId;
-export type SearchLanguage = SearchLanguageId;
-export type ConnectorStatus =
-  | "pending"
-  | "active"
-  | "error"
-  | "disabled";
-
-export type SyncJobStatus =
-  | "queued"
-  | "running"
-  | "succeeded"
-  | "failed"
-  | "cancelled";
-
-export type SyncJobDisplayStatus = SyncJobStatus | "stale" | "stopping";

@@ -25,7 +25,6 @@ web_source_ranges = ["0.0.0.0/0"]
 
 # ─── Worker ───────────────────────────────────────────────────────────────────
 
-worker_poll_interval_seconds = 15
 
 # ─── Environment variables ────────────────────────────────────────────────────
 
@@ -40,11 +39,5 @@ secret_manager_env_vars = {
   DATA_GENIE_GOOGLE_SSO_CLIENT_ID     = "data-genie-google-sso-client-id"
   DATA_GENIE_GOOGLE_SSO_CLIENT_SECRET = "data-genie-google-sso-client-secret"
 
-  # Google Drive service account
-  DATA_GENIE_DRIVE_SA_JSON            = "data-genie-drive-sa-json"
 
-  # Jira OAuth
-  DATA_GENIE_JIRA_OAUTH_CLIENT_ID     = "data-genie-jira-oauth-client-id"
-  DATA_GENIE_JIRA_OAUTH_CLIENT_SECRET = "data-genie-jira-oauth-client-secret"
-  DATA_GENIE_JIRA_OAUTH_STATE_SECRET  = "data-genie-jira-oauth-state-secret"
 }

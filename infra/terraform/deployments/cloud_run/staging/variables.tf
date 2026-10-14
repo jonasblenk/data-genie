@@ -20,15 +20,3 @@ variable "image_tag" {
   type        = string
   default     = "latest"
 }
-
-variable "worker_scheduler_schedule" {
-  description = "Cron schedule for bounded worker queue drains."
-  type        = string
-  default     = "*/15 * * * *"
-}
-
-variable "worker_scheduler_max_runs" {
-  description = "Maximum sync jobs to drain per scheduler invocation."
-  type        = number
-  default     = 5
-}

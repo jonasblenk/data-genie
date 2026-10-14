@@ -1,6 +1,5 @@
 import type { ManagedLlmProviderId } from "@data-genie/shared";
 
-import type { SearchLanguage } from "./common-types";
 import type { ChatMode, ConnectorType } from "./common-types";
 
 export type ChatCitationRecord = {
@@ -74,9 +73,18 @@ export type ChatToolCallRecord = {
 export type ChatStreamEventRecord =
   | { event: "run.started"; data: Record<string, unknown> }
   | { event: "retrieval.seed.completed"; data: Record<string, unknown> }
-  | { event: "tool.call.started" | "tool.call.completed" | "tool.call.failed"; data: Record<string, unknown> }
-  | { event: "answer.chunk"; data: { content?: string } & Record<string, unknown> }
-  | { event: "answer.completed" | "run.completed" | "run.failed"; data: Record<string, unknown> };
+  | {
+      event: "tool.call.started" | "tool.call.completed" | "tool.call.failed";
+      data: Record<string, unknown>;
+    }
+  | {
+      event: "answer.chunk";
+      data: { content?: string } & Record<string, unknown>;
+    }
+  | {
+      event: "answer.completed" | "run.completed" | "run.failed";
+      data: Record<string, unknown>;
+    };
 
 export type ChatThreadRecord = {
   id: string;
@@ -203,9 +211,4 @@ export type ChatSettingsRecord = {
   default_model_key: string | null;
   available_models: ChatSelectableModelRecord[];
   general_web_search_supported: boolean;
-};
-
-export type SearchLanguageSettingsRecord = {
-  available_search_languages: SearchLanguage[];
-  default_search_languages: SearchLanguage[];
 };

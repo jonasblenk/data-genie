@@ -5,7 +5,6 @@ from uuid import UUID
 
 from app.chat.providers import ChatConversationTurn
 from app.db.models import ChatMessage, ChatRole
-from app.retrieval.service import RetrievalSearchHit
 
 MAX_CONVERSATION_HISTORY_TURNS = 8
 MAX_CONTEXTUAL_RETRIEVAL_USER_TURNS = 2
@@ -27,73 +26,16 @@ def should_auto_update_chat_session_title(
     return normalized_title == normalize_chat_session_title(previous_latest_user_message)
 
 
-def build_grounded_answer(
-    *,
-    message: str,
-    hits: Sequence[RetrievalSearchHit],
-    fallback_reason: str | None = None,
-) -> str:
-    if not hits:
-        return (
-            "I could not find an authorized indexed source that answers this yet. "
-            "Try a broader question or change the source scope."
-        )
-
-    if fallback_reason == "not_configured":
-        lead = (
-            "The LLM is not configured right now, so I cannot synthesize an answer from the indexed sources. "
-            "You can review the cited sources below until this is fixed."
-        )
-    else:
-        lead = "I found relevant indexed sources, but the live synthesis step is unavailable right now."
-
-    summary_lines = [lead]
-    if message.strip():
-        summary_lines.append(f'Question: "{message.strip()}"')
-    summary_lines.append("Most relevant sources:")
-    for index, hit in enumerate(hits[:3], start=1):
-        snippet = _clean_grounded_summary_snippet(hit.snippet)
-        if snippet:
-            summary_lines.append(f"- [{index}] {hit.title}: {snippet}")
-        else:
-            summary_lines.append(f"- [{index}] {hit.title}")
-
-    return "\n".join(summary_lines)
-
-
 def build_general_fallback_answer(*, message: str) -> str:
     return (
-        "General chat is configured to answer without indexed sources, but the live model is not available right now. "
+        "The selected model is not available right now. "
         f'Please try again later for "{message.strip()}".'
     )
 
 
-def expand_chat_citation_limit(limit: int) -> int:
-    return max(limit * 5, limit)
-
-
-def dedupe_retrieval_hits_by_document(
-    hits: Sequence[RetrievalSearchHit],
-    *,
-    limit: int | None = None,
-) -> list[RetrievalSearchHit]:
-    deduped_hits: list[RetrievalSearchHit] = []
-    seen_document_ids: set[UUID] = set()
-
-    for hit in hits:
-        if hit.document_id in seen_document_ids:
-            continue
-
-        seen_document_ids.add(hit.document_id)
-        deduped_hits.append(hit)
-
-        if limit is not None and len(deduped_hits) >= limit:
-            break
-
-    return deduped_hits
-
-
-def dedupe_serialized_chat_citations(citations: Sequence[dict[str, object]]) -> list[dict[str, object]]:
+def dedupe_serialized_chat_citations(
+    citations: Sequence[dict[str, object]],
+) -> list[dict[str, object]]:
     deduped_citations: list[dict[str, object]] = []
     seen_document_ids: set[str] = set()
 
@@ -111,13 +53,6 @@ def dedupe_serialized_chat_citations(citations: Sequence[dict[str, object]]) -> 
         deduped_citations.append(citation)
 
     return deduped_citations
-
-
-def normalize_chat_mode(chat_mode: str) -> str:
-    normalized_chat_mode = chat_mode.strip().lower() or "grounded"
-    if normalized_chat_mode not in {"grounded", "general"}:
-        normalized_chat_mode = "grounded"
-    return normalized_chat_mode
 
 
 def normalize_chat_session_title(title: str | None) -> str | None:
@@ -178,33 +113,6 @@ def build_conversation_history_turns(
     if summary_turn is None:
         return kept_verbatim_turns
     return [summary_turn, *kept_verbatim_turns]
-
-
-def build_contextual_retrieval_query(
-    *,
-    message: str,
-    messages: Sequence[ChatMessage],
-    prior_user_turn_limit: int = MAX_CONTEXTUAL_RETRIEVAL_USER_TURNS,
-) -> str:
-    normalized_message = message.strip()
-    if not normalized_message or prior_user_turn_limit <= 0:
-        return normalized_message
-
-    prior_user_turns = [
-        entry.content.strip()
-        for entry in messages
-        if entry.role == ChatRole.USER and entry.content.strip()
-    ][-prior_user_turn_limit:]
-    if not prior_user_turns:
-        return normalized_message
-
-    return "\n".join(
-        [
-            "Conversation context from earlier user turns:",
-            *[f"- {turn}" for turn in prior_user_turns],
-            f"Current user question: {normalized_message}",
-        ]
-    )
 
 
 def derive_latest_user_message_from_messages(messages: Sequence[ChatMessage]) -> str:
@@ -284,19 +192,5 @@ def _clip_summary_content(content: str, *, max_length: int) -> str:
     return f"{clipped}..."
 
 
-def _clean_grounded_summary_snippet(snippet: str, *, max_length: int = 180) -> str:
-    import re
-
-    collapsed = " ".join(snippet.split())
-    collapsed = re.sub(r"\b(Document|Path|Owners|Content):\s*", "", collapsed)
-    collapsed = re.sub(r"\s+\|\s+", " ", collapsed)
-    collapsed = re.sub(r"(?:\s*/\s*){3,}", " ", collapsed)
-    collapsed = re.sub(r"\s{2,}", " ", collapsed).strip(" .")
-    if "|" in collapsed:
-        collapsed = collapsed.split("|", 1)[0].strip()
-    if len(collapsed) <= max_length:
-        return collapsed
-    clipped = collapsed[: max_length - 3].rstrip()
-    if " " in clipped:
-        clipped = clipped.rsplit(" ", 1)[0]
-    return f"{clipped}..."
+def normalize_chat_mode(chat_mode: str) -> str:
+    return "general"

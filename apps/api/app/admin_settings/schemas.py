@@ -5,8 +5,8 @@ from typing import Literal
 
 from pydantic import Field
 from app.common.schemas import CompatBaseModel as BaseModel
+
 ManagedProviderId = Literal["openai", "anthropic", "openrouter", "gemini", "mistral"]
-EmbeddingProviderId = Literal["openai", "openrouter", "gemini", "mistral", "disabled"]
 ModelOrigin = Literal["catalog", "custom"]
 
 
@@ -37,8 +37,6 @@ class LlmProviderRegistrySummary(BaseModel):
     providers: list[LlmProviderAdminRecord] = Field(default_factory=list)
     user_model_selection_enabled: bool = False
     default_model_key: str | None = None
-    available_search_languages: list[str] = Field(default_factory=list)
-    default_search_languages: list[str] = Field(default_factory=list)
 
 
 class LlmAllowedModelInput(BaseModel):
@@ -59,11 +57,11 @@ class LlmProviderUpdateRecord(BaseModel):
 
 
 class UpdateLlmProviderRegistryRequest(BaseModel):
-    providers: list[LlmProviderUpdateRecord] = Field(default_factory=list, min_length=1, max_length=5)
+    providers: list[LlmProviderUpdateRecord] = Field(
+        default_factory=list, min_length=1, max_length=5
+    )
     user_model_selection_enabled: bool = False
     default_model_key: str | None = Field(default=None, max_length=128)
-    available_search_languages: list[str] = Field(default_factory=list, max_length=16)
-    default_search_languages: list[str] = Field(default_factory=list, max_length=16)
 
 
 class DiscoverLlmProviderModelsRequest(BaseModel):
@@ -84,31 +82,6 @@ class DiscoverLlmProviderModelsSummary(BaseModel):
     models: list[DiscoveredLlmModelRecord] = Field(default_factory=list)
 
 
-class EmbeddingSettingsSummary(BaseModel):
-    provider_id: EmbeddingProviderId
-    base_url: str | None = None
-    api_key_reference: str | None = None
-    has_secret: bool = False
-    masked_secret: str | None = None
-    model_id: str | None = None
-    timeout_seconds: float = 30.0
-    updated_at: datetime | None = None
-    source: str
-
-
-class UpdateEmbeddingSettingsRequest(BaseModel):
-    provider_id: EmbeddingProviderId
-    base_url: str | None = Field(default=None, max_length=512)
-    api_key: str | None = Field(default=None, min_length=1, max_length=512)
-    model_id: str | None = Field(default=None, max_length=128)
-    timeout_seconds: float = Field(default=30.0, gt=0, le=300.0)
-
-
-class SearchLanguageSettingsSummary(BaseModel):
-    available_search_languages: list[str] = Field(default_factory=list)
-    default_search_languages: list[str] = Field(default_factory=list)
-
-
 class LlmSettingsSummary(BaseModel):
     provider: str
     model: str | None = None
@@ -117,13 +90,9 @@ class LlmSettingsSummary(BaseModel):
     source: str
     updated_at: datetime | None = None
     provider_supported: bool = False
-    available_search_languages: list[str] = Field(default_factory=list)
-    default_search_languages: list[str] = Field(default_factory=list)
 
 
 class UpdateLlmSettingsRequest(BaseModel):
     provider: str = Field(min_length=1, max_length=64)
     model: str = Field(min_length=1, max_length=128)
     api_key: str | None = Field(default=None, min_length=1, max_length=512)
-    available_search_languages: list[str] = Field(default_factory=list, max_length=16)
-    default_search_languages: list[str] = Field(default_factory=list, max_length=16)

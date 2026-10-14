@@ -15,8 +15,6 @@ from app.auth.service import (
     require_persisted_current_actor,
     resolve_persisted_actor,
 )
-from app.api.routes.auth import connector_service_dependency as auth_connector_service_dependency
-from app.api.routes.user_settings import connector_service_dependency as user_settings_connector_service_dependency
 from app.db.models import User
 from app.config import Settings
 from app.db.session import get_db_session
@@ -271,7 +269,9 @@ def test_authenticated_session_uses_google_sso_bearer_token(monkeypatch) -> None
     assert payload["provider"]["hosted_domain"] == "example.com"
 
 
-def test_google_sso_prefers_google_profile_name_when_configured_name_claim_matches_email(monkeypatch) -> None:
+def test_google_sso_prefers_google_profile_name_when_configured_name_claim_matches_email(
+    monkeypatch,
+) -> None:
     token_expires_at = datetime(2030, 3, 20, 12, 0, tzinfo=UTC)
     settings = Settings(
         auth_mode="google_sso",
@@ -919,7 +919,9 @@ def test_ensure_actor_persisted_preserves_existing_admin_role(monkeypatch) -> No
     replace_memberships.assert_called_once()
 
 
-def test_ensure_actor_persisted_does_not_overwrite_real_display_name_with_email_fallback(monkeypatch) -> None:
+def test_ensure_actor_persisted_does_not_overwrite_real_display_name_with_email_fallback(
+    monkeypatch,
+) -> None:
     session = Mock()
     existing_user = User(
         id=UUID("11111111-1111-1111-1111-111111111111"),
@@ -1023,135 +1025,3 @@ def test_require_persisted_admin_actor_uses_persisted_admin_role(monkeypatch) ->
     assert persisted_actor.user_id == UUID("11111111-1111-1111-1111-111111111111")
     assert persisted_actor.is_admin is True
     session.commit.assert_called_once()
-
-
-def test_sync_jira_identity_route_uses_persisted_actor_and_service(monkeypatch) -> None:
-    connector_id = "11111111-1111-1111-1111-111111111111"
-    user_id = "22222222-2222-2222-2222-222222222222"
-    session = Mock()
-    captured: dict[str, object] = {}
-
-    class FakeConnectorService:
-        def sync_connector_plugin_identity(self, **kwargs):
-            captured.update(kwargs)
-            return {
-                "connector_id": connector_id,
-                "user_id": user_id,
-                "identity_kind": "jira_account",
-                "external_user_id": "jira-account-123",
-                "external_email": "alex@example.com",
-                "display_name": "Alex Example",
-                "metadata_json": {
-                    "lookup_strategy": "email_exact",
-                    "lookup_email": "alex@example.com",
-                },
-                "last_verified_at": "2030-03-20T12:00:00Z",
-                "principals": [
-                    {
-                        "principal_kind": "jira_group",
-                        "external_principal_id": "jira-group-1",
-                        "display_name": "jira-engineering",
-                        "metadata_json": {},
-                        "last_verified_at": "2030-03-20T12:00:00Z",
-                    }
-                ],
-            }
-
-    def fake_ensure_actor_persisted(_session, actor):
-        actor.user_id = user_id
-        return actor
-
-    monkeypatch.setattr("app.auth.service.ensure_actor_persisted", fake_ensure_actor_persisted)
-    app.dependency_overrides[get_db_session] = lambda: session
-    app.dependency_overrides[auth_connector_service_dependency] = lambda: FakeConnectorService()
-    client = TestClient(app)
-
-    try:
-        response = client.post(
-            f"/api/auth/plugins/jira/connectors/{connector_id}/identity/sync",
-            headers={
-                "X-Data-Genie-User": "alex@example.com",
-                "X-Data-Genie-Name": "Alex Example",
-                "X-Data-Genie-Principals": "alex@example.com,group:platform",
-            },
-        )
-    finally:
-        app.dependency_overrides.pop(get_db_session, None)
-        app.dependency_overrides.pop(auth_connector_service_dependency, None)
-
-    assert response.status_code == 200
-    payload = cast(dict[str, object], response.json())
-    assert payload["connector_id"] == connector_id
-    assert payload["user_id"] == user_id
-    assert payload["identity_kind"] == "jira_account"
-    assert payload["external_user_id"] == "jira-account-123"
-    principals = cast(list[dict[str, object]], payload["principals"])
-    assert principals[0]["external_principal_id"] == "jira-group-1"
-    assert captured["plugin_id"] == "jira"
-    assert str(captured["connector_id"]) == connector_id
-    assert captured["request_id"] == response.headers["X-Request-ID"]
-    actor = cast(CurrentActor, captured["actor"])
-    assert actor.email == "alex@example.com"
-    assert actor.user_id == user_id
-    session.commit.assert_called_once()
-
-
-def test_list_all_user_plugin_connections_route_returns_aggregated_plugin_connections(monkeypatch) -> None:
-    class FakeConnectorService:
-        def list_all_user_plugin_connections(self, *, actor):
-            assert actor.email == "alex@example.com"
-            return [
-                {
-                    "plugin_id": "jira",
-                    "plugin_label": "Jira",
-                    "connector_id": "2f087e2f-e52a-46eb-8b30-1acdbe32f91f",
-                    "connector_name": "Platform Jira",
-                    "connector_status": "active",
-                    "workspace_connector_ready": True,
-                    "user_auth_ready": True,
-                    "user_auth_status": "connected",
-                    "external_account_display_name": "Alex Example",
-                    "external_account_email": "alex@example.com",
-                    "external_account_id": "jira-account-123",
-                    "last_verified_at": "2030-03-20T12:00:00Z",
-                }
-            ]
-
-    monkeypatch.setattr(
-        "app.auth.service.get_settings",
-        lambda: Settings(auth_mode="development"),
-    )
-    monkeypatch.setattr("app.auth.service.ensure_actor_persisted", lambda _session, actor: actor)
-    app.dependency_overrides[get_db_session] = lambda: Mock()
-    app.dependency_overrides[user_settings_connector_service_dependency] = lambda: FakeConnectorService()
-    client = TestClient(app)
-
-    try:
-        response = client.get(
-            "/api/user-settings/plugins",
-            headers={
-                "X-Data-Genie-User": "alex@example.com",
-                "X-Data-Genie-Name": "Alex Example",
-            },
-        )
-    finally:
-        app.dependency_overrides.pop(get_db_session, None)
-        app.dependency_overrides.pop(user_settings_connector_service_dependency, None)
-
-    assert response.status_code == 200
-    assert response.json() == [
-        {
-            "plugin_id": "jira",
-            "plugin_label": "Jira",
-            "connector_id": "2f087e2f-e52a-46eb-8b30-1acdbe32f91f",
-            "connector_name": "Platform Jira",
-            "connector_status": "active",
-            "workspace_connector_ready": True,
-            "user_auth_ready": True,
-            "user_auth_status": "connected",
-            "external_account_display_name": "Alex Example",
-            "external_account_email": "alex@example.com",
-            "external_account_id": "jira-account-123",
-            "last_verified_at": "2030-03-20T12:00:00Z",
-        }
-    ]

@@ -44,18 +44,5 @@ def managed_provider_ids() -> tuple[str, ...]:
     )
 
 
-def embedding_provider_ids() -> tuple[str, ...]:
-    provider_ids = [
-        provider_id
-        for provider_id in managed_provider_ids()
-        if provider_id != "anthropic"
-    ]
-    return (*provider_ids, "disabled")
-
-
 def is_runtime_supported_provider(provider_id: str) -> bool:
     return bool(provider_catalog_entry(provider_id).get("runtimeSupported"))
-
-
-def is_embedding_runtime_supported_provider(provider_id: str) -> bool:
-    return bool(provider_catalog_entry(provider_id).get("embeddingsSupported"))

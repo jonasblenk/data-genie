@@ -114,7 +114,7 @@ compose_override_path = Path("/opt/data-genie/compose.secrets.yaml")
 mapping = json.loads(secrets_path.read_text() or "{}")
 plain_env = json.loads(plain_env_path.read_text() or "{}")
 
-services = ["api", "worker_http", "worker_loop", "web"]
+services = ["api", "web"]
 service_envs = {service_name: {} for service_name in services}
 
 def append_yaml_value(lines: list[str], indent: str, key: str, value: str) -> None:

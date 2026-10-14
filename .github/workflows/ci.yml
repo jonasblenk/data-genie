@@ -48,6 +48,3 @@ jobs:
 
       - name: Run API tests
         run: pnpm test:api
-
-      - name: Run worker tests
-        run: pnpm test:worker

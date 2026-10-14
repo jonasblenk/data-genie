@@ -4,42 +4,11 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { useAuthCredentialsVersion } from "@/lib/auth";
 import { chatSettingsQueryOptions } from "@/lib/chat-settings-query";
-import {
-  type ChatLlmDebugRecord,
-  type ChatMode,
-  type SearchLanguage,
-  type SearchLanguageSettingsRecord,
-} from "@/lib/api";
+import { type ChatLlmDebugRecord } from "@/lib/api";
 import { useDevAuthActorId } from "@/lib/dev-auth";
-import {
-  PreferenceSurface,
-  resolveLexicalPreference,
-  useLexicalPreference,
-} from "@/lib/storage/preferences/lexical";
-import { searchLanguageSettingsQueryOptions } from "@/lib/search-language-query";
-import {
-  useWebSearchPreference,
-} from "@/lib/storage/preferences/web-search";
-import {
-  formatSearchLanguageSummary,
-  resolveSearchLanguages,
-} from "@/lib/search-language-utils";
-import { getStoredSearchLanguagePreference, persistSearchLanguages } from "@/lib/storage/preferences/search-languages";
-import { SEARCH_LANGUAGE_CATALOG } from "@data-genie/shared";
-import {
-  persistConnectorSelection,
-} from "@/lib/storage/preferences/connectors";
-
-import {
-  formatConnectorSummary,
-  type VisibleConnectorType,
-} from "./connector-selection";
-import {
-  buildPendingActionPreviews,
-} from "./approvals/approval-helpers";
+import { useWebSearchPreference } from "@/lib/storage/preferences/web-search";
 import { type UseChatPageResult } from "./chat-page-model";
 import type { ChatRenderMessage } from "./chat-message-types";
-import { useChatApprovals } from "./use-chat-approvals";
 import { useChatSubmission } from "./use-chat-submission";
 import { useChatThreadState } from "./use-chat-thread-state";
 
@@ -62,7 +31,8 @@ export function useChatPage({
   const devAuthActorId = useDevAuthActorId();
   const authCredentialsVersion = useAuthCredentialsVersion();
   const navigate = useNavigate();
-  const [transientLlmDebug, setTransientLlmDebug] = useState<ChatLlmDebugRecord | null>(null);
+  const [transientLlmDebug, setTransientLlmDebug] =
+    useState<ChatLlmDebugRecord | null>(null);
   const activeSubmissionIdRef = useRef(0);
   const streamTimerRef = useRef<number | null>(null);
   const scrollFrameRef = useRef<number | null>(null);
@@ -74,9 +44,6 @@ export function useChatPage({
   const forceScrollToBottomRef = useRef(false);
   const autoScrollBehaviorRef = useRef<ScrollBehavior>("auto");
   const {
-    chatMode,
-    connectorSelectionKey,
-    connectorTypes,
     currentThread,
     data,
     message,
@@ -94,20 +61,7 @@ export function useChatPage({
   const hasFocusedComposerRef = useRef(false);
   const previousThreadIdRef = useRef(threadId);
   const [draftMessage, setDraftMessage] = useState(message);
-  const [selectedChatMode, setSelectedChatMode] = useState<ChatMode>(chatMode);
-  const [selectedConnectorTypes, setSelectedConnectorTypes] = useState<VisibleConnectorType[]>(connectorTypes);
   const chatSettingsQuery = useQuery(chatSettingsQueryOptions());
-  const searchLanguageSettingsQuery = useQuery(searchLanguageSettingsQueryOptions());
-  const searchLanguageSettings = (searchLanguageSettingsQuery.data ?? {
-    available_search_languages: SEARCH_LANGUAGE_CATALOG.map((entry) => entry.id) as SearchLanguage[],
-    default_search_languages: ["en", "de"] as SearchLanguage[],
-  }) satisfies SearchLanguageSettingsRecord;
-  const [selectedSearchLanguages, setSelectedSearchLanguages] = useState<SearchLanguage[]>(() => {
-    const storedPreference = getStoredSearchLanguagePreference("chat");
-    return storedPreference.explicit && storedPreference.languageIds.length > 0
-      ? (storedPreference.languageIds as SearchLanguage[])
-      : searchLanguageSettings.default_search_languages;
-  });
   const chatSettings = chatSettingsQuery.data ?? {
     user_model_selection_enabled: false,
     default_model_key: null,
@@ -115,15 +69,10 @@ export function useChatPage({
     general_web_search_supported: false,
   };
   const [selectedModelKey, setSelectedModelKey] = useState<string | null>(null);
-  const [storedLexicalEnabled, setStoredLexicalEnabled] = useLexicalPreference(PreferenceSurface.Chat);
   const [webSearchEnabled, setWebSearchEnabled] = useWebSearchPreference();
-  const [lexicalEnabled, setLexicalEnabled] = useState(() =>
-    resolveLexicalPreference({
-      surface: PreferenceSurface.Chat,
-      override: search.lexical,
-    }),
-  );
-  const [optimisticMessages, setOptimisticMessages] = useState<ChatRenderMessage[]>([]);
+  const [optimisticMessages, setOptimisticMessages] = useState<
+    ChatRenderMessage[]
+  >([]);
   const [composerHeight, setComposerHeight] = useState(224);
 
   function clearStreamTimer() {
@@ -175,7 +124,10 @@ export function useChatPage({
   }, [threadId]);
 
   useEffect(() => {
-    if (!hasFocusedComposerRef.current || previousThreadIdRef.current !== threadId) {
+    if (
+      !hasFocusedComposerRef.current ||
+      previousThreadIdRef.current !== threadId
+    ) {
       messageInputRef.current?.focus();
       hasFocusedComposerRef.current = true;
     }
@@ -183,44 +135,14 @@ export function useChatPage({
   }, [threadId]);
 
   useEffect(() => {
-    setSelectedChatMode(chatMode);
-  }, [chatMode, threadId]);
-
-  useEffect(() => {
-    setSelectedConnectorTypes(connectorTypes);
-  }, [connectorSelectionKey]);
-
-  useEffect(() => {
-    setSelectedModelKey(currentThread?.selectedModelKey ?? chatSettings.default_model_key);
-  }, [chatSettings.default_model_key, currentThread?.selectedModelKey, threadId]);
-
-  useEffect(() => {
-    if (!searchLanguageSettingsQuery.data) {
-      return;
-    }
-
-    const resolved = resolveSearchLanguages({
-      availableLanguageIds: searchLanguageSettings.available_search_languages,
-      defaultLanguageIds: searchLanguageSettings.default_search_languages,
-      requestedLanguageIds: getStoredSearchLanguagePreference("chat").explicit
-        ? getStoredSearchLanguagePreference("chat").languageIds
-        : undefined,
-    });
-    setSelectedSearchLanguages(resolved);
-  }, [
-    searchLanguageSettingsQuery.data,
-    searchLanguageSettings.available_search_languages,
-    searchLanguageSettings.default_search_languages,
-  ]);
-
-  useEffect(() => {
-    setLexicalEnabled(
-      resolveLexicalPreference({
-        surface: PreferenceSurface.Chat,
-        override: search.lexical,
-      }),
+    setSelectedModelKey(
+      currentThread?.selectedModelKey ?? chatSettings.default_model_key,
     );
-  }, [search.lexical, storedLexicalEnabled]);
+  }, [
+    chatSettings.default_model_key,
+    currentThread?.selectedModelKey,
+    threadId,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -237,9 +159,11 @@ export function useChatPage({
 
     const updateStickiness = () => {
       const composerOffset = 320;
-      const scrollingElement = document.scrollingElement ?? document.documentElement;
+      const scrollingElement =
+        document.scrollingElement ?? document.documentElement;
       const distanceFromBottom =
-        scrollingElement.scrollHeight - (scrollingElement.scrollTop + window.innerHeight);
+        scrollingElement.scrollHeight -
+        (scrollingElement.scrollTop + window.innerHeight);
       shouldStickToBottomRef.current = distanceFromBottom <= composerOffset;
     };
 
@@ -264,8 +188,12 @@ export function useChatPage({
     }
 
     const updateComposerHeight = () => {
-      const nextHeight = Math.ceil(composerShell.getBoundingClientRect().height);
-      setComposerHeight((current) => (current === nextHeight ? current : nextHeight));
+      const nextHeight = Math.ceil(
+        composerShell.getBoundingClientRect().height,
+      );
+      setComposerHeight((current) =>
+        current === nextHeight ? current : nextHeight,
+      );
     };
 
     updateComposerHeight();
@@ -282,40 +210,26 @@ export function useChatPage({
     };
   }, []);
 
-  const renderedMessages: ChatRenderMessage[] = renderThreadMessages.concat(optimisticMessages);
+  const renderedMessages: ChatRenderMessage[] =
+    renderThreadMessages.concat(optimisticMessages);
   const renderedMessagesWithDebug: ChatRenderMessage[] =
     transientLlmDebug && optimisticMessages.length === 0
       ? renderedMessages.map((message, index, messages) => {
-        const lastAssistantIndex = messages.map((entry) => entry.role).lastIndexOf("assistant");
-        if (message.role !== "assistant" || index !== lastAssistantIndex) {
-          return message;
-        }
-        return { ...message, llmDebug: transientLlmDebug };
-      })
+          const lastAssistantIndex = messages
+            .map((entry) => entry.role)
+            .lastIndexOf("assistant");
+          if (message.role !== "assistant" || index !== lastAssistantIndex) {
+            return message;
+          }
+          return { ...message, llmDebug: transientLlmDebug };
+        })
       : renderedMessages;
-  const connectorSummary = formatConnectorSummary({
-    connectorTypes: selectedConnectorTypes,
-    connectorAllLabel: chatCopy.form.connectorAll,
-    connectorNoneLabel: chatCopy.form.connectorNone,
-    connectorTypeLabels: dictionary.connectorTypes,
-  });
-  const searchLanguageSummary = formatSearchLanguageSummary({
-    languageIds: selectedSearchLanguages,
-    locale: localeKey,
-    allLabel: chatCopy.form.searchLanguageAll,
-    noneLabel: chatCopy.form.searchLanguageNone,
-    availableLanguageIds: searchLanguageSettings.available_search_languages,
-  });
-
-  const pendingActionPreviews =
-    chatMode === "grounded"
-      ? buildPendingActionPreviews(renderedMessagesWithDebug, chatCopy)
-      : [];
   const selectedModelSupportsWebSearch =
     (selectedModelKey
-      ? chatSettings.available_models.find((model) => model.key === selectedModelKey)?.supports_web_search
-      : undefined) ??
-    chatSettings.general_web_search_supported;
+      ? chatSettings.available_models.find(
+          (model) => model.key === selectedModelKey,
+        )?.supports_web_search
+      : undefined) ?? chatSettings.general_web_search_supported;
 
   useEffect(() => {
     if (!selectedModelSupportsWebSearch) {
@@ -323,36 +237,16 @@ export function useChatPage({
     }
   }, [selectedModelSupportsWebSearch, setWebSearchEnabled]);
 
-  const {
-    approvalError,
-    getApprovalPending,
-    getApprovalRecord,
-    onConnectApprovalPlugin,
-    onApprovalDecision: handleApprovalDecision,
-    onCreateApproval: handleCreateApproval,
-    preferredApprovalConnector,
-    setApprovalError,
-  } = useChatApprovals({
-    authCredentialsVersion,
-    fallbackCurrentThreadApprovalId: currentThread?.approvalId,
-    devAuthActorId,
-    pendingActionPreviews,
-    threadId,
-    chatCopy,
-  });
   const { handleSubmit, submitPending } = useChatSubmission({
     activeSubmissionIdRef,
     clearStreamTimer,
     navigate,
     requestAutoScroll,
-    setApprovalError,
     setData,
     setDraftMessage,
     setOptimisticMessages,
     setRenderThreadMessages,
     selectedModelKey,
-    selectedSearchLanguages,
-    lexicalEnabled,
     webSearchEnabled,
     setTransientLlmDebug,
     threadId,
@@ -383,13 +277,16 @@ export function useChatPage({
       return;
     }
 
-    const shouldAutoScroll = shouldStickToBottomRef.current || forceScrollToBottomRef.current;
+    const shouldAutoScroll =
+      shouldStickToBottomRef.current || forceScrollToBottomRef.current;
     if (!shouldAutoScroll) {
       return;
     }
 
     const frameId = window.requestAnimationFrame(() => {
-      const behavior = forceScrollToBottomRef.current ? autoScrollBehaviorRef.current : "auto";
+      const behavior = forceScrollToBottomRef.current
+        ? autoScrollBehaviorRef.current
+        : "auto";
       scrollToBottom(behavior);
       autoScrollBehaviorRef.current = "auto";
     });
@@ -398,12 +295,6 @@ export function useChatPage({
       window.cancelAnimationFrame(frameId);
     };
   }, [
-    approvalError,
-    pendingActionPreviews.length,
-    pendingActionPreviews.map((preview) => {
-      const approval = getApprovalRecord(preview.key);
-      return `${preview.key}:${approval?.id ?? "none"}:${approval?.status ?? "none"}`;
-    }).join("|"),
     renderedMessagesWithDebug.length,
     renderedMessagesWithDebug.at(-1)?.content,
     renderedMessagesWithDebug.at(-1)?.id,
@@ -419,8 +310,14 @@ export function useChatPage({
     forceScrollToBottomRef.current = false;
   }, [submitPending]);
 
-  function handleMessageKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) {
+  function handleMessageKeyDown(
+    event: React.KeyboardEvent<HTMLTextAreaElement>,
+  ) {
+    if (
+      event.key !== "Enter" ||
+      event.shiftKey ||
+      event.nativeEvent.isComposing
+    ) {
       return;
     }
 
@@ -433,70 +330,26 @@ export function useChatPage({
     composer: {
       composerShellRef,
       messageInputRef,
-      connectorSummary,
       draftMessage,
-      lexicalEnabled,
       webSearchEnabled,
       webSearchToggleDisabled: !selectedModelSupportsWebSearch,
       onMessageKeyDown: handleMessageKeyDown,
       onSubmit: handleSubmit,
-      selectedChatMode,
-      selectedConnectorTypes,
       selectedModelKey,
-      selectedSearchLanguages,
       selectableModels: chatSettings.available_models,
-      availableSearchLanguages: searchLanguageSettings.available_search_languages,
-      searchLanguageSummary,
       showModelSelector:
-        chatSettings.user_model_selection_enabled && chatSettings.available_models.length > 1,
-      showSearchLanguageSelector: searchLanguageSettings.available_search_languages.length > 0,
+        chatSettings.user_model_selection_enabled &&
+        chatSettings.available_models.length > 1,
       setDraftMessage,
-      setLexicalEnabled: (value) => {
-        setLexicalEnabled((current) => {
-          const nextValue = typeof value === "function" ? value(current) : value;
-          setStoredLexicalEnabled(nextValue);
-          return nextValue;
-        });
-      },
       setWebSearchEnabled,
       setSelectedModelKey,
-      setSelectedChatMode,
-      setSelectedConnectorTypes: (value) => {
-        setSelectedConnectorTypes((current) => {
-          const nextValue = typeof value === "function" ? value(current) : value;
-          persistConnectorSelection("chat", nextValue);
-          return nextValue;
-        });
-      },
-      setSelectedSearchLanguages: (value) => {
-        setSelectedSearchLanguages((current) => {
-          const nextValue = typeof value === "function" ? value(current) : value;
-          const resolved = resolveSearchLanguages({
-            availableLanguageIds: searchLanguageSettings.available_search_languages,
-            defaultLanguageIds: searchLanguageSettings.default_search_languages,
-            requestedLanguageIds: nextValue,
-          });
-          persistSearchLanguages("chat", resolved);
-          return resolved;
-        });
-      },
       submitPending,
     },
     conversation: {
-      approvalError,
       apiOnline: data.apiOnline,
       attempted: data.attempted,
       bottomAnchorRef,
-      getApprovalPending,
-      getApprovalRecord,
-      noSourcesSelected: data.noSourcesSelected,
-      onConnectApprovalPlugin,
-      onApprovalDecision: handleApprovalDecision,
-      onCreateApproval: handleCreateApproval,
       onScrollToBottom: requestAutoScroll,
-      pendingActionPreviews,
-      preferredApprovalConnector,
-      preferredApprovalConnectorName: preferredApprovalConnector?.name,
       renderedMessages: renderedMessagesWithDebug,
     },
   };

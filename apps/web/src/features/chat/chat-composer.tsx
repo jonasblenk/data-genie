@@ -1,19 +1,11 @@
 import { ArrowUp, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { SEARCH_LANGUAGE_CATALOG } from "@data-genie/shared";
+import { useState } from "react";
 
 import { AppSelect } from "@/components/app-select";
 import { Button } from "@/components/ui/button";
 import { ToggleChip } from "@/components/ui/toggle-chip";
 import type { Dictionary } from "@/lib/i18n";
-import { getSearchLanguageLabel } from "@/lib/search-language-utils";
 
-import {
-  allConnectorTypes,
-  connectorOptions,
-  parseConnectorSelectionFromFormData,
-} from "./connector-selection";
-import { ToolbarMultiSelect } from "./connector-selection-ui";
 import type { useChatPage } from "./use-chat-page";
 
 type ChatComposerModel = ReturnType<typeof useChatPage>["composer"];
@@ -32,79 +24,33 @@ export function ChatComposer({
   const {
     composerShellRef,
     messageInputRef,
-    connectorSummary,
     draftMessage,
-    lexicalEnabled,
     webSearchEnabled,
     webSearchToggleDisabled,
     onMessageKeyDown,
     onSubmit,
-    selectedChatMode,
-    selectedConnectorTypes,
     selectedModelKey,
-    selectedSearchLanguages,
     selectableModels,
-    availableSearchLanguages,
-    searchLanguageSummary,
     showModelSelector,
-    showSearchLanguageSelector,
     setDraftMessage,
-    setLexicalEnabled,
     setWebSearchEnabled,
     setSelectedModelKey,
-    setSelectedChatMode,
-    setSelectedConnectorTypes,
-    setSelectedSearchLanguages,
     submitPending,
   } = model;
-  const localeKey = locale === "de" ? "de" : "en";
 
-  useEffect(() => {
-    if (selectedChatMode !== "grounded") {
-      setMobileSettingsOpen(false);
-    }
-  }, [selectedChatMode]);
-
-  const mobileSettingsSummary =
-    selectedChatMode === "grounded"
-      ? [
-          `${chatPageDict.form.companyDataLabel}: ${chatPageDict.lexicalOn}`,
-          connectorSummary,
-          searchLanguageSummary,
-          `${chatPageDict.form.lexicalLabel}: ${
-            lexicalEnabled ? chatPageDict.lexicalOn : chatPageDict.lexicalOff
-          }`,
-          `${chatPageDict.form.webSearchLabel}: ${
-            webSearchEnabled ? chatPageDict.lexicalOn : chatPageDict.lexicalOff
-          }`,
-        ]
-          .filter((value) => value.length > 0)
-          .join(" • ")
-      : [
-          `${chatPageDict.form.companyDataLabel}: ${chatPageDict.lexicalOff}`,
-          `${chatPageDict.form.webSearchLabel}: ${
-            webSearchEnabled ? chatPageDict.lexicalOn : chatPageDict.lexicalOff
-          }`,
-        ]
-          .filter((value) => value.length > 0)
-          .join(" • ");
+  const mobileSettingsSummary = `${chatPageDict.form.webSearchLabel}: ${webSearchEnabled ? chatPageDict.lexicalOn : chatPageDict.lexicalOff}`;
 
   const settingsFields = (
     <>
-      <input type="hidden" name="chatMode" value={selectedChatMode} />
-      <ToggleChip
-        checked={selectedChatMode === "grounded"}
-        onCheckedChange={(checked) => setSelectedChatMode(checked ? "grounded" : "general")}
-        title={chatPageDict.form.companyDataLabel}
-        description={chatPageDict.form.companyDataHint}
-      />
+      <input type="hidden" name="chatMode" value="general" />
       {showModelSelector ? (
         <AppSelect
           name="modelKey"
           value={selectedModelKey ?? ""}
-          ariaLabel="Model"
+          ariaLabel={chatPageDict.form.modelLabel}
           triggerLabel={
-            selectableModels.find((entry) => entry.key === selectedModelKey)?.label ?? "Model"
+            selectableModels.find((entry) => entry.key === selectedModelKey)
+              ?.label ?? chatPageDict.form.modelLabel
           }
           options={selectableModels.map((entry) => ({
             value: entry.key,
@@ -115,98 +61,18 @@ export function ChatComposer({
           className="w-full sm:min-w-40 sm:w-auto"
         />
       ) : null}
-      {selectedChatMode === "grounded" ? (
-        <>
-          <ToolbarMultiSelect
-            name="connector"
-            values={selectedConnectorTypes}
-            summaryLabel={connectorSummary}
-            ariaLabel={chatPageDict.form.connectorLabel}
-            options={connectorOptions.map((entry) => ({
-              value: entry,
-              label: dictionary.connectorTypes[entry],
-            }))}
-            specialOptions={[
-              {
-                id: "all",
-                label: chatPageDict.form.connectorAll,
-                active: selectedConnectorTypes.length === connectorOptions.length,
-                onSelect: () => setSelectedConnectorTypes(allConnectorTypes),
-              },
-              {
-                id: "none",
-                label: chatPageDict.form.connectorNone,
-                active: selectedConnectorTypes.length === 0,
-                onSelect: () => setSelectedConnectorTypes([]),
-              },
-            ]}
-            onChange={(nextValues) =>
-              setSelectedConnectorTypes(parseConnectorSelectionFromFormData(nextValues))
-            }
-            className="w-full sm:w-auto"
-          />
-          {showSearchLanguageSelector ? (
-            <ToolbarMultiSelect
-              name="searchLanguage"
-              values={selectedSearchLanguages}
-              summaryLabel={searchLanguageSummary}
-              ariaLabel={chatPageDict.form.searchLanguageLabel}
-              options={SEARCH_LANGUAGE_CATALOG.filter((entry) =>
-                availableSearchLanguages.includes(entry.id),
-              ).map((entry) => ({
-                value: entry.id,
-                label: getSearchLanguageLabel(entry.id, localeKey),
-              }))}
-              specialOptions={[
-                {
-                  id: "all-search-languages",
-                  label: chatPageDict.form.searchLanguageAll,
-                  active: selectedSearchLanguages.length === availableSearchLanguages.length,
-                  onSelect: () => setSelectedSearchLanguages(availableSearchLanguages),
-                },
-              ]}
-              onChange={(nextValues) =>
-                setSelectedSearchLanguages(nextValues as typeof selectedSearchLanguages)
-              }
-              className="w-full sm:w-auto"
-            />
-          ) : null}
-          <ToggleChip
-            name="lexical"
-            checked={lexicalEnabled}
-            onCheckedChange={setLexicalEnabled}
-            title={chatPageDict.form.lexicalLabel}
-            description={chatPageDict.form.lexicalHint}
-          />
-          <ToggleChip
-            name="webSearch"
-            checked={webSearchEnabled}
-            onCheckedChange={setWebSearchEnabled}
-            title={chatPageDict.form.webSearchLabel}
-            description={
-              webSearchToggleDisabled
-                ? chatPageDict.form.webSearchUnavailableHint
-                : chatPageDict.form.webSearchHint
-            }
-            disabled={webSearchToggleDisabled}
-          />
-        </>
-      ) : (
-        <div className="grid gap-2">
-          <ToggleChip
-            name="webSearch"
-            checked={webSearchEnabled}
-            onCheckedChange={setWebSearchEnabled}
-            title={chatPageDict.form.webSearchLabel}
-            description={
-              webSearchToggleDisabled
-                ? chatPageDict.form.webSearchUnavailableHint
-                : chatPageDict.form.webSearchHint
-            }
-            disabled={webSearchToggleDisabled}
-          />
-        </div>
-      )}
+      <ToggleChip
+        name="webSearch"
+        checked={webSearchEnabled}
+        onCheckedChange={setWebSearchEnabled}
+        title={chatPageDict.form.webSearchLabel}
+        description={
+          webSearchToggleDisabled
+            ? chatPageDict.form.webSearchUnavailableHint
+            : chatPageDict.form.webSearchHint
+        }
+        disabled={webSearchToggleDisabled}
+      />
     </>
   );
 
@@ -260,7 +126,9 @@ export function ChatComposer({
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
-                <div className="grid grid-cols-1 gap-2 text-sm">{settingsFields}</div>
+                <div className="grid grid-cols-1 gap-2 text-sm">
+                  {settingsFields}
+                </div>
               </div>
             </>
           ) : null}

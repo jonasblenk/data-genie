@@ -101,7 +101,6 @@ wait_for_build_jobs() {
 
 start_build_job "data-genie-web" "apps/web/Dockerfile"
 start_build_job "data-genie-api" "apps/api/Dockerfile"
-start_build_job "data-genie-worker" "apps/worker/Dockerfile"
 
 wait_for_build_jobs
 

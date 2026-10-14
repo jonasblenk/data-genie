@@ -36,11 +36,7 @@ def query_chat_preview(
             session_id=UUID(payload.session_id) if payload.session_id else None,
             message=payload.message,
             chat_mode=payload.chat_mode,
-            connector_types=payload.connector_types,
-            search_languages=payload.search_languages,
-            lexical_enabled=payload.lexical_enabled,
             web_search_enabled=payload.web_search_enabled,
-            max_citations=payload.max_citations,
             model_key=payload.model_key,
             actor=actor,
             request_id=request.state.request_id,
@@ -63,11 +59,7 @@ def query_chat_preview_stream(
                 session_id=UUID(payload.session_id) if payload.session_id else None,
                 message=payload.message,
                 chat_mode=payload.chat_mode,
-                connector_types=payload.connector_types,
-                search_languages=payload.search_languages,
-                lexical_enabled=payload.lexical_enabled,
                 web_search_enabled=payload.web_search_enabled,
-                max_citations=payload.max_citations,
                 model_key=payload.model_key,
                 actor=actor,
                 request_id=request.state.request_id,
@@ -141,7 +133,6 @@ def create_chat_session(
         pseudo_id=payload.pseudo_id,
         message=payload.message,
         chat_mode=payload.chat_mode,
-        connector_types=payload.connector_types,
         model_key=payload.model_key,
     )
     return session_record
@@ -160,7 +151,6 @@ def update_chat_session(
             actor=actor,
             title=payload.title if "title" in payload.model_fields_set else None,
             chat_mode=payload.chat_mode if "chat_mode" in payload.model_fields_set else None,
-            connector_types=payload.connector_types if "connector_types" in payload.model_fields_set else None,
             model_key=payload.model_key if "model_key" in payload.model_fields_set else None,
         )
     except ValueError as exc:

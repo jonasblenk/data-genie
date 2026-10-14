@@ -57,23 +57,16 @@ resource "random_password" "postgres_password" {
   special = false
 }
 
-resource "random_password" "worker_drain_shared_secret" {
-  length  = 40
-  special = false
-}
 
 locals {
   docker_compose = templatefile("${path.module}/templates/docker-compose.yaml.tftpl", {
-    environment                  = var.environment
-    web_image                    = "${local.registry_host}/${var.project_id}/${local.artifact_repository}/${local.app_name}-web:${var.image_tag}"
-    api_image                    = "${local.registry_host}/${var.project_id}/${local.artifact_repository}/${local.app_name}-api:${var.image_tag}"
-    worker_image                 = "${local.registry_host}/${var.project_id}/${local.artifact_repository}/${local.app_name}-worker:${var.image_tag}"
-    db_name                      = "data_genie"
-    db_user                      = "postgres"
-    db_password                  = random_password.postgres_password.result
-    auth_mode                    = var.auth_mode
-    worker_drain_shared_secret   = random_password.worker_drain_shared_secret.result
-    worker_poll_interval_seconds = var.worker_poll_interval_seconds
+    environment = var.environment
+    web_image   = "${local.registry_host}/${var.project_id}/${local.artifact_repository}/${local.app_name}-web:${var.image_tag}"
+    api_image   = "${local.registry_host}/${var.project_id}/${local.artifact_repository}/${local.app_name}-api:${var.image_tag}"
+    db_name     = "data_genie"
+    db_user     = "postgres"
+    db_password = random_password.postgres_password.result
+    auth_mode   = var.auth_mode
   })
   caddyfile = <<-EOT
     data-genie.example.com {

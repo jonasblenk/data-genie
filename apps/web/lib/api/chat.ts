@@ -1,8 +1,3 @@
-import {
-  parseChatThreadConnectorSelectionValue,
-  serializeChatThreadConnectorSelectionValue,
-} from "@/lib/connector-selection";
-
 import type {
   ChatLlmDebugApiRecord,
   ChatLlmDebugRecord,
@@ -15,10 +10,11 @@ import type {
   ChatThreadRecord,
   ChatToolCallApiRecord,
   ChatToolCallRecord,
-  ConnectorType,
 } from "./types";
 
-export function mapChatToolCallRecord(entry: ChatToolCallApiRecord): ChatToolCallRecord {
+export function mapChatToolCallRecord(
+  entry: ChatToolCallApiRecord,
+): ChatToolCallRecord {
   return {
     id: entry.id ?? undefined,
     phase: entry.phase ?? undefined,
@@ -51,25 +47,37 @@ export function mapChatToolCallRecord(entry: ChatToolCallApiRecord): ChatToolCal
   };
 }
 
-export function mapChatLlmDebugRecord(payload: unknown): ChatLlmDebugRecord | null {
+export function mapChatLlmDebugRecord(
+  payload: unknown,
+): ChatLlmDebugRecord | null {
   if (!payload || typeof payload !== "object") {
     return null;
   }
 
   const candidate = payload as Record<string, unknown>;
   const developerPrompt =
-    typeof candidate.developer_prompt === "string" ? candidate.developer_prompt : undefined;
-  const userPrompt = typeof candidate.user_prompt === "string" ? candidate.user_prompt : undefined;
+    typeof candidate.developer_prompt === "string"
+      ? candidate.developer_prompt
+      : undefined;
+  const userPrompt =
+    typeof candidate.user_prompt === "string"
+      ? candidate.user_prompt
+      : undefined;
   const roundTripCount =
-    typeof candidate.round_trip_count === "number" ? candidate.round_trip_count : undefined;
+    typeof candidate.round_trip_count === "number"
+      ? candidate.round_trip_count
+      : undefined;
   const orchestrationPlan =
-    candidate.orchestration_plan && typeof candidate.orchestration_plan === "object"
+    candidate.orchestration_plan &&
+    typeof candidate.orchestration_plan === "object"
       ? (candidate.orchestration_plan as Record<string, unknown>)
       : undefined;
   const stepTimingsMs =
     candidate.step_timings_ms && typeof candidate.step_timings_ms === "object"
       ? Object.fromEntries(
-          Object.entries(candidate.step_timings_ms as Record<string, unknown>).filter(
+          Object.entries(
+            candidate.step_timings_ms as Record<string, unknown>,
+          ).filter(
             (entry): entry is [string, number] => typeof entry[1] === "number",
           ),
         )
@@ -77,30 +85,43 @@ export function mapChatLlmDebugRecord(payload: unknown): ChatLlmDebugRecord | nu
   const stepBreakdowns =
     candidate.step_breakdowns && typeof candidate.step_breakdowns === "object"
       ? Object.fromEntries(
-          Object.entries(candidate.step_breakdowns as Record<string, unknown>).filter(
+          Object.entries(
+            candidate.step_breakdowns as Record<string, unknown>,
+          ).filter(
             (entry): entry is [string, Array<Record<string, unknown>>] =>
-              Array.isArray(entry[1]) && entry[1].every((item) => item && typeof item === "object"),
+              Array.isArray(entry[1]) &&
+              entry[1].every((item) => item && typeof item === "object"),
           ),
         )
       : undefined;
   const toolCalls =
-    Array.isArray(candidate.tool_calls) && candidate.tool_calls.every((item) => item && typeof item === "object")
+    Array.isArray(candidate.tool_calls) &&
+    candidate.tool_calls.every((item) => item && typeof item === "object")
       ? (candidate.tool_calls as Array<Record<string, unknown>>)
       : undefined;
   const rounds = Array.isArray(candidate.rounds)
     ? candidate.rounds
-        .filter((item): item is Record<string, unknown> => item !== null && typeof item === "object")
+        .filter(
+          (item): item is Record<string, unknown> =>
+            item !== null && typeof item === "object",
+        )
         .map((item) => ({
           round: typeof item.round === "number" ? item.round : 0,
           content: typeof item.content === "string" ? item.content : null,
           toolCallsRequested: Array.isArray(item.tool_calls_requested)
-            ? item.tool_calls_requested.filter((t): t is string => typeof t === "string")
+            ? item.tool_calls_requested.filter(
+                (t): t is string => typeof t === "string",
+              )
             : [],
           toolResponses: Array.isArray(item.tool_responses)
             ? item.tool_responses
-                .filter((r): r is Record<string, unknown> => r !== null && typeof r === "object")
+                .filter(
+                  (r): r is Record<string, unknown> =>
+                    r !== null && typeof r === "object",
+                )
                 .map((r) => ({
-                  toolCallId: typeof r.tool_call_id === "string" ? r.tool_call_id : null,
+                  toolCallId:
+                    typeof r.tool_call_id === "string" ? r.tool_call_id : null,
                   content: typeof r.content === "string" ? r.content : "",
                 }))
             : undefined,
@@ -132,34 +153,16 @@ export function mapChatLlmDebugRecord(payload: unknown): ChatLlmDebugRecord | nu
   };
 }
 
-export function parseChatThreadConnectorSelection(
-  value: string | undefined,
-  mode: ChatMode,
-): ConnectorType[] {
-  if (mode === "general") {
-    return [];
-  }
-  return parseChatThreadConnectorSelectionValue(value) as ConnectorType[];
-}
-
-export function serializeChatThreadConnectorSelection(
-  mode: ChatMode,
-  connectorTypes: ConnectorType[],
-): string | undefined {
-  if (mode === "general") {
-    return undefined;
-  }
-  return serializeChatThreadConnectorSelectionValue(connectorTypes);
-}
-
-export function mapChatThreadRecord(entry: ChatThreadApiRecord): ChatThreadRecord {
+export function mapChatThreadRecord(
+  entry: ChatThreadApiRecord,
+): ChatThreadRecord {
   return {
     id: entry.id,
     pseudoId: entry.pseudo_id,
     title: entry.title,
     message: entry.message,
-    mode: entry.chat_mode,
-    connectors: serializeChatThreadConnectorSelection(entry.chat_mode, entry.connector_types),
+    mode: "general",
+    connectors: undefined,
     selectedModelKey: entry.selected_model_key,
     approvalId: entry.approval_id ?? undefined,
     createdAt: entry.created_at,
@@ -167,7 +170,9 @@ export function mapChatThreadRecord(entry: ChatThreadApiRecord): ChatThreadRecor
   };
 }
 
-export function mapChatThreadPageRecord(entry: ChatThreadPageApiRecord): ChatThreadPageRecord {
+export function mapChatThreadPageRecord(
+  entry: ChatThreadPageApiRecord,
+): ChatThreadPageRecord {
   return {
     items: entry.items.map(mapChatThreadRecord),
     nextCursor: entry.next_cursor,
@@ -185,11 +190,13 @@ export function mapChatThreadDetailRecord(
       role: message.role,
       content: message.content,
       citations: message.citations,
-      toolCalls: (message.tool_calls ?? []).map(mapChatToolCallRecord),
+      toolCalls: [],
       generationProvider: message.generation_provider ?? null,
       generationModel: message.generation_model ?? null,
       generationUsage: message.generation_usage ?? null,
-      llmDebug: mapChatLlmDebugRecord(message.llm_debug as ChatLlmDebugApiRecord) ?? undefined,
+      llmDebug:
+        mapChatLlmDebugRecord(message.llm_debug as ChatLlmDebugApiRecord) ??
+        undefined,
       responseDurationSeconds: message.response_duration_seconds ?? null,
       createdAt: message.created_at,
     })),

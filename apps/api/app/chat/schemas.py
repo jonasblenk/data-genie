@@ -7,22 +7,18 @@ from uuid import UUID
 from pydantic import Field
 from app.common.schemas import CompatBaseModel as BaseModel
 
-from data_genie_plugin_base import ConnectorType
-
 
 class ChatSessionCreateRequest(BaseModel):
     pseudo_id: str | None = Field(default=None, min_length=2, max_length=2)
     message: str = Field(default="", max_length=4000)
-    chat_mode: str = Field(default="grounded")
-    connector_types: list[ConnectorType] = Field(default_factory=list)
+    chat_mode: Literal["general"] = "general"
     model_key: str | None = Field(default=None, max_length=128)
 
 
 class ChatSessionUpdateRequest(BaseModel):
     title: str | None = Field(default=None, max_length=255)
     message: str | None = Field(default=None, max_length=4000)
-    chat_mode: str | None = Field(default=None)
-    connector_types: list[ConnectorType] | None = Field(default=None)
+    chat_mode: Literal["general"] | None = None
     model_key: str | None = Field(default=None, max_length=128)
 
 
@@ -32,7 +28,7 @@ class ChatSessionRecord(BaseModel):
     title: str | None
     message: str
     chat_mode: str
-    connector_types: list[ConnectorType]
+    connector_types: list[str]
     selected_model_key: str | None = None
     approval_id: str | None = None
     created_at: datetime
@@ -102,12 +98,8 @@ class ChatSessionDetailRecord(ChatSessionRecord):
 class ChatQueryRequest(BaseModel):
     session_id: str | None = None
     message: str = Field(min_length=2, max_length=4000)
-    chat_mode: str = Field(default="grounded")
-    connector_types: list[ConnectorType] = Field(default_factory=list)
-    search_languages: list[str] = Field(default_factory=list, max_length=16)
-    lexical_enabled: bool = False
+    chat_mode: Literal["general"] = "general"
     web_search_enabled: bool = False
-    max_citations: int = Field(default=10, ge=1, le=16)
     model_key: str | None = Field(default=None, max_length=128)
 
 

@@ -2,13 +2,13 @@
   "common": {
     "metadata": {
       "title": "Data Genie",
-      "description": "Internal AI copilot for enterprise knowledge and workflows."
+      "description": "AI chat with model choice and saved conversations."
     },
     "sidebar": {
-      "subtitle": "Internal copilot",
+      "subtitle": "AI assistant",
       "workspaceLabel": "Workspace",
       "workspaceName": "data-genie",
-      "workspaceHint": "Single-tenant pilot",
+      "workspaceHint": "Your chat workspace",
       "navigationLabel": "Navigation",
       "controlsLabel": "Preferences",
       "threadsLabel": "Threads",
@@ -21,8 +21,8 @@
       "devActorLabel": "Access level",
       "devActorAdminLabel": "Admin",
       "devActorMemberLabel": "Member",
-      "devActorAdminHint": "Full access to connector setup, configuration, and sync controls.",
-      "devActorMemberHint": "Standard access for search and chat, without connector management.",
+      "devActorAdminHint": "Manage models, settings, and users.",
+      "devActorMemberHint": "Chat with the available models.",
       "authenticatedSessionLabel": "Signed in",
       "threadActionsLabel": "Thread actions",
       "renameThreadLabel": "Rename thread",
@@ -51,10 +51,7 @@
       "oidcAuthErrorPrefix": "Previous sign-in was rejected.",
       "oidcCallbackLoadingTitle": "Completing sign-in",
       "oidcCallbackLoadingBody": "Data Genie is exchanging the Google authorization code and restoring your session.",
-      "oidcCallbackErrorTitle": "Sign-in failed",
-      "pluginAuthCallbackLoadingTitle": "Completing connection",
-      "pluginAuthCallbackLoadingBody": "Data Genie is exchanging the authorization code and connecting {plugin}.",
-      "pluginAuthCallbackErrorTitle": "Connection failed"
+      "oidcCallbackErrorTitle": "Sign-in failed"
     },
     "nav": {
       "home": "Home",
@@ -80,31 +77,8 @@
     "title": "Settings",
     "description": "Manage your personal preferences and connected accounts.",
     "tabs": {
-      "integrations": "Integrations",
-      "appearance": "Appearance"
-    },
-    "integrations": {
-      "title": "Integrations",
-      "description": "Connect your accounts to enable approval-backed write actions.",
-      "emptyTitle": "No integrations available",
-      "emptyDescription": "No connector plugins currently expose user account connections.",
-      "workspaceStatus": "Workspace status",
-      "workspaceReady": "ready",
-      "workspaceNotReady": "not ready",
-      "userStatus": "User status",
-      "userConnected": "connected",
-      "notConnected": "not connected",
-      "revoked": "revoked",
-      "connectedAs": "Connected as",
-      "lastVerified": "Last verified",
-      "connectPlugin": "Connect {plugin}",
-      "reconnectPlugin": "Reconnect {plugin}",
-      "reconnectRequired": "reconnect required",
-      "reconnectRequiredMessage": "Re-authorization required",
-      "revokedMessage": "Access was revoked. Reconnect to restore it.",
-      "disconnect": "Disconnect",
-      "workspaceNotReadyButton": "Workspace connector not ready",
-      "loadingConnections": "Loading integrations..."
+      "appearance": "Appearance",
+      "preferences": "Preferences"
     },
     "appearance": {
       "title": "Appearance",
@@ -123,45 +97,30 @@
     "mistral": "Mistral"
   },
   "connectorTypes": {
-    "jira": "Jira",
-    "google_drive": "Google Drive",
-    "sharepoint": "SharePoint"
-  },
-  "statuses": {
-    "pending": "pending",
-    "active": "active",
-    "error": "error",
-    "disabled": "disabled",
-    "queued": "queued",
-    "running": "running",
-    "stopping": "stopping",
-    "stale": "stale",
-    "succeeded": "succeeded",
-    "failed": "failed",
-    "cancelled": "cancelled"
+    "web": "Web"
   },
   "home": {
-    "eyebrow": "Internal AI copilot",
-    "headlineLine1": "Company knowledge.",
-    "headlineLine2": "On demand.",
-    "description": "Data Genie surfaces grounded, source-linked answers from your company's connected Jira and Google Drive content. Ask in plain language — every response cites its source.",
+    "eyebrow": "AI assistant",
+    "headlineLine1": "Your next idea.",
+    "headlineLine2": "Starts here.",
+    "description": "Chat with your preferred AI models, explore ideas, and keep your conversations in one place.",
     "ctaChat": "Open chat",
     "ctaSearch": "Browse sources",
     "features": {
       "chat": {
         "label": "Ask in natural language",
-        "description": "Describe what you need to understand. Answers pull from actual company tickets, documents, and policies."
+        "description": "Ask questions, write, and develop ideas."
       },
       "search": {
-        "label": "Inspect source material",
-        "description": "Find the original ticket, document, or policy behind any topic — no tool switching required."
+        "label": "Model choice",
+        "description": "Choose from the models enabled in settings."
       },
       "trust": {
-        "label": "Every answer is cited",
-        "description": "Grounded responses link back to their source. Only content you're already permitted to access is surfaced."
+        "label": "Your conversations",
+        "description": "Sign in to save and resume your chats."
       }
     },
-    "trustNote": "Access is enforced against source permissions. You cannot see content beyond your existing rights."
+    "trustNote": "Sign in to start chatting."
   },
   "notFound": {
     "eyebrow": "Route not found",
@@ -194,22 +153,9 @@
     "title": "Manage workspace integrations and runtime settings",
     "tabs": {
       "status": "Status",
-      "connectors": "Connectors",
-      "sync": "Synchronization",
       "providers": "AI providers",
-      "embeddings": "Embeddings",
-      "users": "Users",
-      "documents": "Documents"
+      "users": "Users"
     },
-    "tabDescriptions": {
-      "status": "Review overall admin health, queue pressure, and service availability before drilling into connectors or runtime settings."
-    },
-    "apiDescription": "Service status",
-    "apiConnected": "Connected",
-    "apiForbidden": "Restricted",
-    "apiFallback": "Offline",
-    "accessDeniedTitle": "Limited access",
-    "accessDeniedBody": "This view is not available with your current access level.",
     "adminOnlyTitle": "Admin access required",
     "adminOnlyBody": "You do not have access to this area.",
     "accessDeniedPage": {
@@ -236,91 +182,6 @@
           "description": "Answers remain tied to citations, role-aware workspace controls, and existing source permissions."
         }
       }
-    },
-    "metrics": {
-      "connectors": "Configured connectors",
-      "jobs": "Queued sync jobs"
-    },
-    "operations": {
-      "badge": "Operations overview",
-      "title": "Worker and backlog signals",
-      "description": "Review which connectors need intervention, how much backlog is building, and whether recent worker drain runs are surfacing warning or failure conditions.",
-      "attentionTitle": "Connectors needing attention",
-      "rollupTitle": "Rollup",
-      "latestDrain": "Most recent drain",
-      "noDrain": "No recent drain",
-      "empty": "No connectors currently require intervention.",
-      "latestRunLabel": "Latest run",
-      "attentionTiers": {
-        "critical": "Critical",
-        "warning": "Warning",
-        "advisory": "Advisory"
-      },
-      "backlogAgeValue": "{minutes} min backlog age",
-      "backlogBandValue": "band={band}",
-      "latestJobValue": "latest={status}",
-      "failureCountValue": "{count} consecutive failures",
-      "metrics": {
-        "totalConnectors": "Total connectors",
-        "healthyConnectors": "Healthy connectors",
-        "unhealthyConnectors": "Needs attention",
-        "backlogConnectors": "With backlog",
-        "runningConnectors": "Actively running",
-        "failureConnectors": "With failures",
-        "stalledConnectors": "Stale running syncs",
-        "aclGapConnectors": "ACL gaps",
-        "scopeGapConnectors": "Scope gaps",
-        "failClosedRemovals": "Fail-closed removals",
-        "warningDrains": "Warning drains",
-        "failedDrains": "Failed drains"
-      },
-      "actions": {
-        "drainNow": "Run worker drain",
-        "drainInFlight": "Running worker drain..."
-      },
-      "reasons": {
-        "missing_credentials": "missing credentials",
-        "connector_error": "connector error",
-        "repeated_failures": "repeated failures",
-        "stale_running_job": "stale running sync",
-        "stalled_backlog": "stalled backlog",
-        "aging_backlog": "aging backlog",
-        "queued_without_worker": "queued without worker",
-        "latest_run_failed": "latest run failed",
-        "scope_gaps_detected": "scope gaps detected",
-        "acl_gaps_detected": "ACL gaps detected",
-        "fail_closed_acl_removals": "fail-closed removals"
-      }
-    },
-    "liveDescription": "Current source status",
-    "liveTitle": "Configured connectors",
-    "emptyState": "No connectors are configured yet. Add a source to start indexing content for search and chat.",
-    "tiles": {
-      "health": "Sync health",
-      "healthy": "healthy",
-      "attention": "needs attention",
-      "credentials": "Credentials",
-      "credentialPresent": "present",
-      "credentialMissing": "missing",
-      "configKeys": "Config keys",
-      "latestSync": "Latest sync",
-      "latestRun": "Latest run",
-      "neverRun": "Never run",
-      "updated": "Updated",
-      "backlogLabel": "Backlog",
-      "backlogJobCount": "{count} jobs",
-      "backlogJobsInBacklog": "{count} jobs in backlog",
-      "needsAttention": "Needs attention",
-      "scopeProjects": "Projects",
-      "scopeFolders": "Folders",
-      "syncing": "Syncing…"
-    },
-    "filterTabs": {
-      "all": "All",
-      "healthy": "Healthy",
-      "attention": "Attention",
-      "inactive": "Inactive",
-      "emptyCategory": "No connectors in this category"
     },
     "actions": {
       "createConnector": "Create connector",
@@ -383,115 +244,8 @@
         "actions": "Actions"
       }
     },
-    "tables": {
-      "connector": {
-        "name": "Name",
-        "type": "Type",
-        "status": "Status",
-        "credentials": "Credentials",
-        "backlog": "Backlog",
-        "latestSync": "Latest sync",
-        "updated": "Updated",
-        "actions": "Actions",
-        "config": "Configuration"
-      },
-      "attention": {
-        "name": "Connector",
-        "status": "Status",
-        "reasons": "Attention reasons",
-        "summary": "Summary"
-      },
-      "jobs": {
-        "connector": "Connector",
-        "status": "Status",
-        "updated": "Updated",
-        "duration": "Duration",
-        "documents": "Documents",
-        "chunks": "Chunks",
-        "riskSignals": "Risk signals"
-      },
-      "drains": {
-        "status": "Status",
-        "created": "Started",
-        "runtime": "Runtime",
-        "claimedJobs": "Claimed jobs",
-        "connectors": "Connectors"
-      }
-    },
-    "createForm": {
-      "badge": "Create connector",
-      "title": "Add a managed data source",
-      "description": "Register a connector, store its config contract, and optionally attach a credential value or env reference before queueing ingestion.",
-      "connectorType": "Connector type",
-      "connectorName": "Connector name",
-      "connectorNamePlaceholder": "Platform Jira",
-      "configJson": "Config JSON",
-      "configJsonPlaceholder": "{\"project_keys\":[\"PLAT\"]}",
-      "authKind": "Credential type",
-      "authKindPlaceholder": "oauth",
-      "credentialValue": "Credential value",
-      "credentialValuePlaceholder": "env:JIRA_TOKEN or a literal token",
-      "noCredential": "No credentials yet",
-      "submit": "Create connector",
-      "submitAndConnect": "Create and connect Jira",
-      "submitAndConnectBusy": "Creating and connecting..."
-    },
-    "credentialAuthKinds": {
-      "oauth": "OAuth access token",
-      "oauth_refresh_token": "OAuth refresh token",
-      "service_account": "Service account key"
-    },
-    "connectorForms": {
-      "validationTitle": "Connector details missing",
-      "jira": {
-        "baseUrl": "Jira base URL",
-        "baseUrlPlaceholder": "https://company.atlassian.net",
-        "projectKeys": "Project keys",
-        "projectKeysPlaceholder": "PLAT, OPS",
-        "helper": "Add the Jira base URL and the project keys to index.",
-        "validationBody": "Jira connectors need a base URL and at least one project key."
-      }
-    },
-    "llm": {
-      "badge": "LLM configuration",
-      "title": "Configure the local chat model",
-      "description": "Choose the provider, model, and API key for local runs. After saving, the UI only shows the first five characters of the key.",
-      "provider": "Provider",
-      "model": "Model",
-      "modelPlaceholder": "gpt-5-mini",
-      "apiKey": "API key",
-      "apiKeyPlaceholder": "Paste the provider API key",
-      "apiKeyKeepPlaceholder": "Leave blank to keep the current saved key",
-      "apiKeyHelper": "The full key is stored server-side for local use and only a masked prefix is shown here afterward.",
-      "save": "Save model settings",
-      "currentTitle": "Current local model",
-      "currentProvider": "Provider",
-      "currentModel": "Model",
-      "currentApiKey": "API key",
-      "currentSource": "Source",
-      "currentStatus": "Runtime status",
-      "currentUpdated": "Updated",
-      "notConfigured": "Not configured",
-      "sourceDatabase": "Saved in local UI",
-      "sourceEnvironment": "Using environment variables",
-      "sourceDefaults": "Using defaults",
-      "statusReady": "Ready for current runtime",
-      "statusSavedForLater": "Saved, but this provider is not available in the current chat runtime",
-      "supportedHint": "This provider can be used by the current provider-backed chat preview path.",
-      "unsupportedHint": "The setting is saved for local setup, but the current provider-backed chat preview path does not execute this provider yet.",
-      "availableSearchLanguages": "Selectable search languages",
-      "defaultSearchLanguages": "Default search languages",
-      "searchLanguagesHelper": "These languages are available in grounded chat and search. Users can choose from them and the browser stores the selection locally.",
-      "searchLanguagesDefaultHelper": "These defaults are used when the browser does not have a saved search-language selection yet.",
-      "searchLanguagesAll": "All selectable languages",
-      "searchLanguagesNone": "No languages selected"
-    },
     "aiAdmin": {
       "providersTitle": "AI providers",
-      "embeddingsTitle": "Embeddings",
-      "embeddingsDescription": "Configure embedding runtime settings separately from chat providers so retrieval stays easy to inspect.",
-      "embeddingSettingsTitle": "Embedding settings",
-      "embeddingSettingsDescription": "Choose the embedding provider, model, and secret source used for retrieval operations.",
       "providerLabel": "Provider",
       "enabledLabel": "Enabled",
       "enabled": "Enabled",
@@ -583,137 +337,15 @@
       "secretConfigured": "Configured",
       "secretMissing": "Missing",
       "configurationSource": "Configuration source",
-      "currentEmbeddingModel": "Current model",
       "sourceDatabase": "Saved in local UI",
       "sourceEnvironment": "Using environment variables",
       "sourceDefaults": "Using defaults",
       "modelId": "Model ID",
       "timeoutSeconds": "Timeout seconds",
-      "embeddingDisabled": "Disabled",
-      "embeddingsDisabledHint": "Embeddings are disabled. Retrieval will not use a provider-backed embedding runtime until you enable one again.",
-      "embeddingsEnabledHint": "These settings control retrieval embeddings only and do not change the chat model registry.",
-      "saveEmbeddings": "Save embeddings",
       "providerNotYetActive": "Not yet active",
       "providerModelsConfigured": "{count} models configured",
-      "providerUserSelectable": "{count} user-selectable"
-    },
-    "editForm": {
-      "title": "Update connector settings",
-      "description": "Adjust the connector name, update the source-specific setup fields, and rotate the credential value or env reference when source access changes.",
-      "save": "Save changes"
-    },
-    "credentialMeta": {
-      "title": "Credential metadata",
-      "empty": "No credential metadata is stored for this connector yet.",
-      "authKind": "Auth kind",
-      "credentialValue": "Credential value",
-      "storedInDatabase": "stored in database",
-      "oauthManaged": "Managed via OAuth",
-      "oauthEditHint": "This connector is managed by the Jira OAuth flow. Reconnect it instead of editing the stored token by hand.",
-      "addedAt": "Attached",
-      "rotatedAt": "Rotated",
-      "neverRotated": "Not rotated yet"
-    },
-    "healthMeta": {
-      "title": "Sync health",
-      "queueDepth": "Backlog depth",
-      "queuedJobs": "Queued jobs",
-      "runningJobs": "Running jobs",
-      "oldestBacklog": "Oldest backlog job",
-      "consecutiveFailures": "Consecutive failures",
-      "cursor": "Persisted cursor",
-      "sourceCursor": "Source cursor state",
-      "cursorStrategy": "Latest cursor strategy",
-      "failClosedRemovals": "Latest fail-closed removals",
-      "outOfScopeChanges": "Latest out-of-scope changes",
-      "ambiguousScopeChanges": "Latest ambiguous scope changes",
-      "ambiguousAclChanges": "Latest ambiguous ACL changes",
-      "hiddenAclChanges": "Latest hidden ACL removals",
-      "lastSuccess": "Last success",
-      "lastFailure": "Last failure",
-      "lastCompleted": "Last completed status",
-      "neverSucceeded": "No successful sync yet",
-      "neverFailed": "No failed sync yet",
-      "noCursor": "No cursor stored yet",
-      "noSourceCursor": "No source cursor stored yet",
-      "noBacklog": "No queued or running jobs",
-      "none": "None"
-    },
-    "history": {
-      "title": "Recent sync jobs",
-      "empty": "No sync jobs have been queued for this connector yet.",
-      "stop": "Stop",
-      "stopping": "Stopping...",
-      "filters": {
-        "all": "All",
-        "succeeded": "Succeeded",
-        "failed": "Failed",
-        "running": "Running"
-      },
-      "documents": "Documents",
-      "chunks": "Chunks",
-      "removed": "Removed",
-      "outOfScope": "Out of scope",
-      "ambiguousScope": "Ambiguous scope",
-      "ambiguousAcl": "Ambiguous ACL",
-      "hiddenAcl": "Hidden ACL",
-      "cursor": "Cursor",
-      "sourceCursor": "Source cursor",
-      "error": "Error"
-    },
-    "workerDrains": {
-      "title": "Recent processing runs",
-      "empty": "No processing runs have been recorded yet.",
-      "processedRuns": "Processed runs",
-      "failedRuns": "Failed runs",
-      "documents": "Documents",
-      "chunks": "Chunks",
-      "connectors": "Connectors",
-      "lastJob": "Last job",
-      "claimedJobs": "Claimed jobs",
-      "runtime": "Runtime",
-      "requestId": "Request id",
-      "window": "Run window",
-      "error": "Error",
-      "durationValue": "{seconds}s",
-      "idlePollsValue": "{count} idle polls",
-      "limitReached": "run limit reached",
-      "limitNotReached": "run limit not reached",
-      "warning": "completed with failures",
-      "failed": "failed",
-      "completed": "completed",
-      "claimedJobsCount": "{count} jobs",
-      "docsCount": "{count} docs",
-      "timings": {
-        "fetch": "Fetch",
-        "embed": "Embed",
-        "write": "Write",
-        "bottleneck": "Bottleneck",
-        "idlePolls": "Idle polls",
-        "error": "Error",
-        "connectorTypes": "Connector types"
-      }
-    },
-    "status": {
-      "refresh": "Refresh",
-      "updatedAt": "Updated {time}",
-      "healthyConnectors": "Healthy connectors",
-      "needsAttentionHeader": "Needs attention",
-      "allHealthy": "All systems healthy — no issues detected",
-      "attention": {
-        "unhealthyLabel": "unhealthy connector",
-        "unhealthyLabelPlural": "unhealthy connectors",
-        "unhealthyDescription": "Review health status and recent sync errors",
-        "missingCredentialLabel": "connector missing credentials",
-        "missingCredentialLabelPlural": "connectors missing credentials",
-        "missingCredentialDescription": "Authentication is required before syncing",
-        "consecutiveFailureLabel": "connector with consecutive failures",
-        "consecutiveFailureLabelPlural": "connectors with consecutive failures",
-        "consecutiveFailureDescription": "Sync jobs are repeatedly failing — check logs",
-        "syncBacklogLabel": "connector with sync backlog",
-        "syncBacklogLabelPlural": "connectors with sync backlog",
-        "syncBacklogDescription": "Queued jobs are accumulating — consider draining"
-      }
+      "providerUserSelectable": "{count} user-selectable",
+      "saveSettings": "Save settings"
     },
     "flash": {
       "createdTitle": "Connector created",
@@ -771,60 +403,10 @@
       "userDeletingLabel": "Deleting user...",
       "userDeleteErrorTitle": "User delete failed",
       "userDeleteErrorBody": "The user could not be deleted right now. Check the service connection and try again."
-    }
-  },
-  "searchPage": {
-    "badge": "Search",
-    "title": "Search",
-    "description": "Search indexed Jira and Google Drive content.",
-    "form": {
-      "queryLabel": "Search query",
-      "queryPlaceholder": "Search onboarding docs, project updates, or support guidance...",
-      "connectorLabel": "Source scope",
-      "connectorAll": "All sources",
-      "connectorNone": "No sources",
-      "searchLanguageLabel": "Search languages",
-      "searchLanguageAll": "All search languages",
-      "searchLanguageNone": "No search languages",
-      "lexicalLabel": "Lexical matching",
-      "lexicalHint": "Improve search results in exchange for longer response times.",
-      "submit": "Search"
     },
-    "apiDescription": "Service status",
-    "apiConnected": "Connected",
-    "apiFallback": "Offline",
-    "resultsTitle": "Results",
-    "resultsCountLabel": "Matches",
-    "loading": {
-      "body": "Searching company data...",
-      "searchButton": "Searching...",
-      "moreButton": "Loading more..."
-    },
-    "helperTitle": "How search works",
-    "helperBody": "Results are filtered to the sources you can access and each match includes citation details for follow-up.",
-    "startStateTitle": "Search company data",
-    "startStateBody": "Enter a query to search company data.",
-    "offlineTitle": "Search is unavailable",
-    "offlineBody": "Search is currently unavailable because the service connection could not be reached. Reconnect the backend to view live results.",
-    "loadMore": "Load more",
-    "noSourcesTitle": "No sources selected",
-    "noSourcesBody": "Select at least one source before you run a search. The special options at the top of the source filter let you switch between all sources and none.",
-    "emptyTitle": "No matches",
-    "emptyBody": "No accessible chunks matched this query. Try a broader query or switch the source scope.",
-    "metrics": {
-      "results": "Matched chunks",
-      "scope": "Active scope",
-      "lexical": "Lexical search"
-    },
-    "lexicalOn": "On",
-    "lexicalOff": "Off",
-    "resultMeta": {
-      "score": "Score",
-      "source": "Source",
-      "path": "Path",
-      "documentId": "Document",
-      "chunkId": "Chunk"
-    }
+    "chatApiOnline": "Connected",
+    "chatApiOffline": "Unavailable",
+    "accessDeniedBody": "This view is not available with your current access level."
   },
   "chatPage": {
     "title": "Ask questions with cited answers",
@@ -850,7 +432,8 @@
       "settingsOpenLabel": "Close settings",
       "closeSettingsAriaLabel": "Close chat settings",
       "submit": "Ask Data Genie",
-      "submitAriaLabel": "Send grounded chat query"
+      "submitAriaLabel": "Send grounded chat query",
+      "modelLabel": "Model"
     },
     "lexicalOn": "On",
     "lexicalOff": "Off",
@@ -872,7 +455,7 @@
     "helperTitle": "How answers are grounded",
     "helperBody": "Answers are assembled from matching source content and returned with citations so you can verify where they came from.",
     "startStateTitle": "Start with a question",
-    "startStateBody": "Ask about the information in your company's data and files. When citations are available, each answer links back to the underlying source.",
+    "startStateBody": "Choose a model, optionally enable web search, and send a message.",
     "offlineTitle": "Chat is unavailable",
     "offlineBody": "Chat is currently unavailable because the service connection could not be reached. Reconnect the backend to continue.",
     "noSourcesTitle": "No sources selected",
@@ -891,51 +474,6 @@
     },
     "toolCallFallbackTitle": "Connector tool call",
     "waitingForAnswer": "Waiting for an answer...",
-    "approvalPreview": {
-      "title": "Review connector update",
-      "description": "Review and approve the connector update below.",
-      "pendingLabel": "Awaiting approval",
-      "approvedLabel": "Approved",
-      "executedLabel": "Executed",
-      "actionLabel": "Planned action",
-      "targetLabel": "Target",
-      "summaryLabel": "Exact change",
-      "connectorLabel": "Connector",
-      "actionValue": "Connector write action",
-      "commentActionValue": "Add comment",
-      "transitionActionValue": "Transition issue",
-      "assignActionValue": "Assign issue",
-      "editFieldsActionValue": "Edit fields",
-      "multiActionValue": "Update issue",
-      "commentPreviewLabel": "Comment to post",
-      "transitionPreviewLabel": "Transition target",
-      "assignPreviewLabel": "Assignee",
-      "editFieldsPreviewLabel": "Fields to update",
-      "updatePreviewLabel": "Planned updates",
-      "unassignedValue": "Unassigned",
-      "summaryValue": "Review this connector write request before execution: {message}",
-      "connectLabel": "Connect connector",
-      "reconnectLabel": "Reconnect connector",
-      "createLabel": "Create approval",
-      "approveActionLabel": "Approve",
-      "approveAndExecuteActionLabel": "Approve and execute",
-      "rejectActionLabel": "Reject",
-      "executeActionLabel": "Execute",
-      "busyLabel": "Working...",
-      "createError": "The approval request could not be created right now.",
-      "connectError": "The connector could not be connected right now.",
-      "actionError": "The approval action could not be completed right now.",
-      "rejectReason": "Rejected from inline chat approval.",
-      "executedValue": "Connector action executed. Result: {url}",
-      "executedWithoutUrl": "Connector action executed.",
-      "failedLabel": "Execution failed",
-      "rejectedLabel": "Approval rejected",
-      "noConnector": "No connector available",
-      "connectRequired": "Connect connector",
-      "reconnectRequired": "Reconnect connector",
-      "notCreated": "Not created",
-      "unknownTarget": "Connector target"
-    },
     "citationMeta": {
       "score": "Score",
       "source": "Source",
@@ -995,24 +533,5 @@
       "tabTools": "Tools",
       "tabTimings": "Timings"
     }
-  },
-  "approvalsPage": {
-    "badge": "Approval history",
-    "title": "Review approval records, not the main user flow",
-    "description": "Approval is intended to happen inline in chat when a Jira write is proposed. This view is only for secondary history and audit visibility.",
-    "primaryFlowTitle": "Primary approval flow",
-    "primaryFlowDescription": "The user-facing confirmation step belongs in chat.",
-    "primaryFlowBody": "A standalone approvals workspace should not be the main path for Jira actions. The main experience should stay in the chat thread where the request was made.",
-    "primaryFlowSteps": [
-      "The user asks chat to update Jira.",
-      "Chat shows the exact planned action, target issue, and requested changes.",
-      "The user approves from that inline chat card or modal.",
-      "The action executes once and the chat thread shows the result."
-    ],
-    "empty": "No approval requests have been created yet.",
-    "requestedPayload": "Requested payload",
-    "resultPayload": "Execution result",
-    "historyHint": "Keep this page for audit history, abandoned pending items, or secondary operator review.",
-    "flashError": "Approval request failed."
   }
 }

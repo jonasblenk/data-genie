@@ -4,15 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdminPageProvider } from "../admin-context";
-import { AdminEmbeddingsTab } from "./admin-embeddings-tab";
 import { AdminProvidersTab } from "./admin-providers-tab";
-import { buildEmbeddingFormDraft, buildProviderRegistryDraft } from "./admin-ai-settings-utils";
-import { buildEmptyEmbeddingSettings, buildEmptyLlmProviderRegistry } from "../utils/admin-defaults";
+import { buildProviderRegistryDraft } from "./admin-ai-settings-utils";
+import { buildEmptyLlmProviderRegistry } from "../utils/admin-defaults";
 import { getDictionary } from "@/lib/i18n";
 import type {
-  AdminEmbeddingSettingsRecord,
   AdminLlmProviderRegistryRecord,
-  ConnectorDashboardData,
+  AdminDashboardData,
 } from "@/lib/api";
 
 afterEach(() => {
@@ -34,7 +32,7 @@ function renderProvidersTab(
       <AdminPageProvider
         value={{
           adminAccessRequired: false,
-          data: {} as ConnectorDashboardData,
+          data: {} as AdminDashboardData,
           dict,
           locale: "en",
         }}
@@ -52,40 +50,6 @@ function renderProvidersTab(
             discoveringProviderId: null,
             isSavingProviderRegistry: false,
             providerRegistryDraft,
-          }}
-        />
-      </AdminPageProvider>
-    );
-  }
-
-  return render(<TestHarness />);
-}
-
-function renderEmbeddingsTab(initialDraft?: AdminEmbeddingSettingsRecord) {
-  const dict = getDictionary("en");
-
-  function TestHarness() {
-    const [embeddingDraft, setEmbeddingDraft] = useState(
-      buildEmbeddingFormDraft(initialDraft ?? buildEmptyEmbeddingSettings()),
-    );
-
-    return (
-      <AdminPageProvider
-        value={{
-          adminAccessRequired: false,
-          data: {} as ConnectorDashboardData,
-          dict,
-          locale: "en",
-        }}
-      >
-        <AdminEmbeddingsTab
-          actions={{
-            handleSaveEmbeddingSettings: vi.fn(async () => {}),
-            setEmbeddingDraft,
-          }}
-          state={{
-            embeddingDraft,
-            isSavingEmbedding: false,
           }}
         />
       </AdminPageProvider>
@@ -132,9 +96,15 @@ describe("Admin AI settings tabs", () => {
     const user = userEvent.setup();
     const { container } = renderProvidersTab();
 
-    await user.click(screen.getByRole("button", { name: /OpenAI/i, expanded: false }));
-    expect(screen.getByRole("button", { name: /OpenAI/i, expanded: true })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /OpenRouter/i, expanded: false })).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: /OpenAI/i, expanded: false }),
+    );
+    expect(
+      screen.getByRole("button", { name: /OpenAI/i, expanded: true }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /OpenRouter/i, expanded: false }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Registry key")).toBeInTheDocument();
     expect(container.querySelectorAll("select")).toHaveLength(0);
   });
@@ -143,15 +113,25 @@ describe("Admin AI settings tabs", () => {
     const user = userEvent.setup();
     renderProvidersTab();
 
-    await user.click(screen.getByRole("button", { name: /OpenAI/i, expanded: false }));
-    expect(screen.getAllByRole("button", { name: "Remove model" })).toHaveLength(1);
+    await user.click(
+      screen.getByRole("button", { name: /OpenAI/i, expanded: false }),
+    );
+    expect(
+      screen.getAllByRole("button", { name: "Remove model" }),
+    ).toHaveLength(1);
 
     await user.click(screen.getByRole("button", { name: "Add model" }));
-    expect(screen.getAllByRole("button", { name: "Remove model" })).toHaveLength(2);
+    expect(
+      screen.getAllByRole("button", { name: "Remove model" }),
+    ).toHaveLength(2);
 
-    const removeButtons = screen.getAllByRole("button", { name: "Remove model" });
+    const removeButtons = screen.getAllByRole("button", {
+      name: "Remove model",
+    });
     await user.click(removeButtons[1]);
-    expect(screen.getAllByRole("button", { name: "Remove model" })).toHaveLength(1);
+    expect(
+      screen.getAllByRole("button", { name: "Remove model" }),
+    ).toHaveLength(1);
   });
 
   it("shows an OpenRouter route provider field for OpenRouter model rows", async () => {
@@ -180,78 +160,27 @@ describe("Admin AI settings tabs", () => {
       ),
     });
 
-    await user.click(screen.getByRole("button", { name: /OpenRouter/i, expanded: false }));
-    expect(screen.getByLabelText("Provider")).toHaveValue("openai");
-    expect(screen.getByRole("link", { name: "Open model on OpenRouter" })).toHaveAttribute(
-      "href",
-      "https://openrouter.ai/openai/gpt-5-mini",
+    await user.click(
+      screen.getByRole("button", { name: /OpenRouter/i, expanded: false }),
     );
+    expect(screen.getByLabelText("Provider")).toHaveValue("openai");
+    expect(
+      screen.getByRole("link", { name: "Open model on OpenRouter" }),
+    ).toHaveAttribute("href", "https://openrouter.ai/openai/gpt-5-mini");
   });
 
   it("switches provider secret source between API key and env var inputs", async () => {
     const user = userEvent.setup();
     renderProvidersTab();
 
-    await user.click(screen.getByRole("button", { name: /OpenAI/i, expanded: false }));
-    const apiKeyGroup = screen.getByRole("group", { name: "API key value source" });
+    await user.click(
+      screen.getByRole("button", { name: /OpenAI/i, expanded: false }),
+    );
+    const apiKeyGroup = screen.getByRole("group", {
+      name: "API key value source",
+    });
     await user.click(within(apiKeyGroup).getByRole("button", { name: "ENV" }));
 
     expect(screen.getByPlaceholderText("VARIABLE_NAME")).toBeInTheDocument();
-  });
-
-  it("renders embeddings with custom selects and disabled-state guidance", async () => {
-    const user = userEvent.setup();
-    const { container } = renderEmbeddingsTab({
-      ...buildEmptyEmbeddingSettings(),
-      provider_id: "disabled",
-    });
-
-    expect(container.querySelectorAll("select")).toHaveLength(0);
-    expect(screen.getByText(/Embeddings are disabled/i)).toBeInTheDocument();
-
-    const providerButton = screen.getByRole("button", { name: "Provider" });
-    await user.click(providerButton);
-    await user.click(screen.getByRole("option", { name: "OpenRouter" }));
-
-    expect(screen.getByText(/These settings control retrieval embeddings only/i)).toBeInTheDocument();
-  });
-
-  it("switches embedding api key mode between stored value and env var input", async () => {
-    const user = userEvent.setup();
-    renderEmbeddingsTab({
-      ...buildEmptyEmbeddingSettings(),
-      provider_id: "openai",
-    });
-
-    const apiKeyGroup = screen.getByRole("group", { name: "API key value source" });
-    await user.click(within(apiKeyGroup).getByRole("button", { name: "ENV" }));
-
-    expect(screen.getByPlaceholderText("VARIABLE_NAME")).toBeInTheDocument();
-  });
-
-  it("keeps the embedding model field editable and normalizes whitespace", async () => {
-    const user = userEvent.setup();
-    renderEmbeddingsTab({
-      ...buildEmptyEmbeddingSettings(),
-      provider_id: "openai",
-    });
-
-    const modelInput = screen.getByLabelText("Model ID");
-    await user.type(modelInput, "  text-embedding-3-small  ");
-
-    expect(modelInput).toHaveValue("text-embedding-3-small");
-  });
-
-  it("keeps the embedding base url field editable and normalizes whitespace", async () => {
-    const user = userEvent.setup();
-    renderEmbeddingsTab({
-      ...buildEmptyEmbeddingSettings(),
-      provider_id: "openai",
-    });
-
-    const baseUrlInput = screen.getByLabelText("Base URL");
-    await user.type(baseUrlInput, " https://api.openai.com/v1 ");
-
-    expect(baseUrlInput).toHaveValue("https://api.openai.com/v1");
   });
 });

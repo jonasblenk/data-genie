@@ -17,11 +17,6 @@ class Settings(BaseSettings):
     google_sso_client_id: str | None = None
     google_sso_client_secret: str | None = None
     google_sso_hosted_domain: str | None = None
-    jira_oauth_client_id: str | None = None
-    jira_oauth_client_secret: str | None = None
-    jira_oauth_authorization_url: str = "https://auth.atlassian.com/authorize"
-    jira_oauth_token_url: str = "https://auth.atlassian.com/oauth/token"
-    jira_oauth_state_secret: str | None = None
     oidc_issuer_url: str | None = None
     oidc_client_id: str | None = None
     oidc_audience: str | None = None
@@ -35,13 +30,8 @@ class Settings(BaseSettings):
     oidc_identity_provider: str = "google_workspace"
     oidc_admin_group_ids: list[str] = []
     oidc_auditor_group_ids: list[str] = []
-    worker_base_url: str | None = None
-    worker_drain_shared_secret: str | None = None
-    worker_request_timeout_seconds: float = 300.0
-    stale_running_job_timeout_minutes: int = 10
     chat_temperature: float = 0.2
     chat_request_timeout_seconds: float = 30.0
-    chat_iterative_search_enabled: bool = False
 
     model_config = SettingsConfigDict(env_prefix="DATA_GENIE_", env_file=".env", extra="ignore")
 

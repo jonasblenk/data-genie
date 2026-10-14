@@ -69,11 +69,6 @@ variable "auth_mode" {
   default     = "development"
 }
 
-variable "worker_poll_interval_seconds" {
-  description = "Polling interval for the continuously running worker loop."
-  type        = number
-  default     = 15
-}
 
 variable "secret_manager_env_vars" {
   description = "Map of container environment variable names to Secret Manager secret IDs to resolve at VM startup."

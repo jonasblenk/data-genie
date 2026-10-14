@@ -1,15 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, LogIn, MessageSquare, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  LogIn,
+  MessageSquare,
+  ShieldCheck,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { beginOidcSignIn, useAuthCredentialsVersion } from "@/lib/auth";
 import { useDevAuthActorId } from "@/lib/dev-auth";
 import { useCurrentDictionary } from "@/lib/i18n";
-import { canStartSsoSignIn, isSignedIn, isSsoConfigured } from "@/lib/session-auth";
-import { initialSessionSummary, sessionSummaryQueryOptions } from "@/lib/session-query";
+import {
+  canStartSsoSignIn,
+  isSignedIn,
+  isSsoConfigured,
+} from "@/lib/session-auth";
+import {
+  initialSessionSummary,
+  sessionSummaryQueryOptions,
+} from "@/lib/session-query";
 import { cn } from "@/lib/utils";
-
 
 export function HomePage() {
   const dict = useCurrentDictionary();
@@ -44,10 +56,12 @@ export function HomePage() {
     <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
       <div className="app-hero-shell overflow-hidden">
         <div className="grid xl:grid-cols-[1fr_320px]">
-
           {/* Left: identity, headline, description, CTAs */}
           <div className="relative flex flex-col gap-9 overflow-hidden p-8 py-10 sm:p-10 sm:py-12 xl:p-12 xl:py-14">
-            <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-0"
+            >
               {/* Dot-grid texture */}
               <div
                 className="absolute inset-0 opacity-[0.10] dark:opacity-[0.05]"
@@ -84,7 +98,9 @@ export function HomePage() {
                   <Button
                     className="h-11 gap-2 rounded-full px-6"
                     disabled={!signInAvailable}
-                    onClick={() => void beginOidcSignIn({ provider: session.provider })}
+                    onClick={() =>
+                      void beginOidcSignIn({ provider: session.provider })
+                    }
                   >
                     <LogIn className="h-4 w-4" aria-hidden />
                     {dict.common.sidebar.oidcSignInLabel}
@@ -94,15 +110,15 @@ export function HomePage() {
                     <Button asChild className="h-11 gap-2 rounded-full px-6">
                       <Link
                         to="/chat"
-                        search={{ thread: undefined, message: undefined, connectors: undefined, lexical: undefined }}
+                        search={{
+                          thread: undefined,
+                          message: undefined,
+                          connectors: undefined,
+                          lexical: undefined,
+                        }}
                       >
                         {t.ctaChat}
                         <ArrowRight className="h-4 w-4" aria-hidden />
-                      </Link>
-                    </Button>
-                    <Button variant="outline" asChild className="h-11 rounded-full px-6">
-                      <Link to="/search" search={{ q: "", connectors: undefined, lexical: undefined }}>
-                        {t.ctaSearch}
                       </Link>
                     </Button>
                   </>
@@ -128,13 +144,16 @@ export function HomePage() {
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-secondary/60 text-muted-foreground transition-colors duration-150 group-hover:border-primary/25 group-hover:bg-accent group-hover:text-accent-foreground">
                     <feature.icon className="h-3.5 w-3.5" aria-hidden />
                   </div>
-                  <p className="text-sm font-semibold text-foreground">{feature.label}</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    {feature.label}
+                  </p>
                 </div>
-                <p className="text-sm leading-6 text-muted-foreground">{feature.description}</p>
+                <p className="text-sm leading-6 text-muted-foreground">
+                  {feature.description}
+                </p>
               </div>
             ))}
           </div>
-
         </div>
       </div>
     </main>
